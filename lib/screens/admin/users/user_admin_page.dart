@@ -4,6 +4,7 @@ import '../../../helpers/session_helper.dart';
 import '../../../models/user_role_models.dart';
 import '../../../repositories/role_repository.dart';
 import '../../../repositories/user_repository.dart';
+import '../../account/personal_info_page.dart';
 import 'user_form_page.dart';
 
 class UserAdminPage extends StatefulWidget {
@@ -168,12 +169,15 @@ class _UserAdminPageState extends State<UserAdminPage> {
     if (user.id == _currentUserId || _busyIds.contains(user.id)) {
       return;
     }
+    final phoneLabel = isSocialPlaceholderPhone(user.phone)
+        ? socialProviderLabel(user.phone)
+        : user.phone;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Vô hiệu hóa người dùng?'),
         content: Text(
-          'Bạn có chắc muốn vô hiệu hóa tài khoản “${user.fullName}” (${user.phone})?',
+          'Bạn có chắc muốn vô hiệu hóa tài khoản “${user.fullName}” ($phoneLabel)?',
         ),
         actions: [
           TextButton(
@@ -517,9 +521,14 @@ class _UserAdminPageState extends State<UserAdminPage> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      user.email?.isNotEmpty == true
-                          ? '${user.phone} • ${user.email}'
-                          : user.phone,
+                      () {
+                        final phoneLabel = isSocialPlaceholderPhone(user.phone)
+                            ? socialProviderLabel(user.phone)
+                            : user.phone;
+                        return user.email?.isNotEmpty == true
+                            ? '$phoneLabel • ${user.email}'
+                            : phoneLabel;
+                      }(),
                       style: const TextStyle(color: AppColors.muted),
                     ),
                     const SizedBox(height: 8),

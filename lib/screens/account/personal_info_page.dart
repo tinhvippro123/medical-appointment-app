@@ -5,8 +5,26 @@ import '../../models/auth_models.dart';
 import '../../models/user_role_models.dart';
 import '../../repositories/auth_repository.dart';
 
+bool isSocialPlaceholderPhone(String rawPhone) {
+  final upper = rawPhone.trim().toUpperCase();
+  return upper.startsWith('GG_') ||
+      upper.startsWith('FB_') ||
+      upper.startsWith('ZL_');
+}
+
+String socialProviderLabel(String rawPhone) {
+  final upper = rawPhone.trim().toUpperCase();
+  if (upper.startsWith('GG_')) return 'Tài khoản Google';
+  if (upper.startsWith('FB_')) return 'Tài khoản Facebook';
+  if (upper.startsWith('ZL_')) return 'Tài khoản Zalo';
+  return '';
+}
+
 String maskPhoneNumber(String rawPhone) {
   final digits = rawPhone.trim();
+  if (isSocialPlaceholderPhone(digits)) {
+    return socialProviderLabel(digits);
+  }
   if (digits.length < 7) {
     return digits.isEmpty ? 'Chưa cập nhật' : digits;
   }
@@ -243,6 +261,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isSocialAccount = isSocialPlaceholderPhone(_phone);
     final maskedPhone = maskPhoneNumber(_phone);
     final previewName = _combinedFullName;
 
@@ -368,10 +387,12 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        const Icon(
-                                          Icons.phone_in_talk_outlined,
+                                        Icon(
+                                          isSocialAccount
+                                              ? Icons.verified_user_outlined
+                                              : Icons.phone_in_talk_outlined,
                                           size: 15,
-                                          color: Color(0xff0b57d0),
+                                          color: const Color(0xff0b57d0),
                                         ),
                                         const SizedBox(width: 6),
                                         Text(
@@ -428,9 +449,10 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                               ),
                               const SizedBox(height: 18),
 
-                              // Số điện thoại (chỉ đọc)
                               _fieldLabel(
-                                'Số điện thoại',
+                                isSocialAccount
+                                    ? 'Tài khoản liên kết'
+                                    : 'Số điện thoại',
                                 trailing: const Icon(
                                   Icons.lock_outline_rounded,
                                   size: 17,
@@ -438,6 +460,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                                 ),
                               ),
                               TextFormField(
+                                key: ValueKey('personal-info-phone-$_phone'),
                                 initialValue: maskedPhone,
                                 enabled: false,
                                 style: const TextStyle(
