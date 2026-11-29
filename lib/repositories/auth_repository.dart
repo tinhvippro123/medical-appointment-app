@@ -87,7 +87,6 @@ class AuthRepository {
         );
       }
     } catch (_) {
-      // Logout cục bộ vẫn phải tiếp tục dù server không phản hồi.
     } finally {
       await SessionHepler.clear(clearRemoteCart: clearRemoteCart);
     }

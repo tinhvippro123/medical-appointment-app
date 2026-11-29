@@ -259,13 +259,11 @@ void main() {
         ),
       );
       await tester.pump();
-      // Report framework layout errors at test completion.
       await tester.drag(
         find.byType(SingleChildScrollView).first,
         const Offset(0, -500),
       );
       await tester.pump();
-      // Report framework layout errors at test completion.
       await tester.pumpWidget(const SizedBox());
     });
   }

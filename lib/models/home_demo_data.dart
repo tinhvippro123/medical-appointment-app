@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-// Nội dung minh họa, chưa kết nối nguồn thông báo chính thức.
 class Announcement {
   const Announcement(this.title, this.date, this.icon, this.color);
   final String title, date;

@@ -1,7 +1,6 @@
 import '../../core/network/api_exception.dart';
 import '../../models/doctor.dart';
 
-/// Khung giờ khám 1 giờ sau khi tách từ lịch làm việc của bác sĩ.
 class BookingTimeSlot {
   final int startMinutes;
   final int endMinutes;
@@ -29,10 +28,6 @@ class BookingTimeSlot {
   String toString() => label;
 }
 
-/// Trả về thời điểm hiện tại theo múi giờ Việt Nam (UTC+7).
-/// Nếu [now] được truyền vào:
-/// - Nếu `now.isUtc == true`: cộng +7 giờ để quy sang giờ Việt Nam.
-/// - Nếu `now.isUtc == false`: coi như đã là giờ địa phương Việt Nam (phục vụ test ổn định).
 DateTime vietnamNow([DateTime? now]) {
   if (now == null) {
     final vn = DateTime.now().toUtc().add(const Duration(hours: 7));
@@ -69,31 +64,24 @@ DateTime vietnamNow([DateTime? now]) {
   );
 }
 
-/// Chuẩn hóa DateTime về chỉ gồm ngày (00:00:00).
 DateTime normalizeDateOnly(DateTime date) =>
     DateTime(date.year, date.month, date.day);
 
-/// Định dạng ngày gửi API: "yyyy-MM-dd".
 String formatApiDate(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-'
     '${date.month.toString().padLeft(2, '0')}-'
     '${date.day.toString().padLeft(2, '0')}';
 
-/// Định dạng ngày hiển thị UI: "dd/MM/yyyy".
 String formatDisplayDate(DateTime date) =>
     '${date.day.toString().padLeft(2, '0')}/'
     '${date.month.toString().padLeft(2, '0')}/'
     '${date.year}';
 
-/// Quy đổi `DateTime.weekday` (1=T2..7=CN) sang quy ước backend `DayOfWeek` (0=CN..6=T7).
 int toBackendDayOfWeek(DateTime date) => date.weekday % 7;
 
-/// Chuẩn hóa `dayOfWeek` từ schedule (7 được quy về 0 = Chủ nhật).
 int normalizeScheduleDayOfWeek(int dayOfWeek) =>
     dayOfWeek == 7 ? 0 : dayOfWeek;
 
-/// Parse chuỗi giờ `"HH:mm:ss"` hoặc `"HH:mm"` thành tổng số phút tính từ 00:00.
-/// Trả `null` nếu không hợp lệ.
 int? parseTimeToMinutes(String time) {
   final trimmed = time.trim();
   if (trimmed.isEmpty) return null;
@@ -106,14 +94,12 @@ int? parseTimeToMinutes(String time) {
   return hour * 60 + minute;
 }
 
-/// Định dạng số phút từ 00:00 thành `"HH:mm"`.
 String formatMinutesToHHmm(int totalMinutes) {
   final h = (totalMinutes ~/ 60).toString().padLeft(2, '0');
   final m = (totalMinutes % 60).toString().padLeft(2, '0');
   return '$h:$m';
 }
 
-// Ngày hợp lệ trên Calendar: thuộc [firstDate, lastDate], không phải ngày nghỉ và có lịch làm việc trong thứ đó.
 bool isBookingDaySelectable({
   required DateTime day,
   required List<DoctorSchedule> schedules,
@@ -146,8 +132,6 @@ bool isBookingDaySelectable({
   );
 }
 
-/// Tìm ngày hợp lệ đầu tiên trong khoảng `[firstDate, lastDate]` thỏa [isBookingDaySelectable].
-/// Trả `null` nếu không có ngày nào chọn được (để tránh crash `CalendarDatePicker`).
 DateTime? findFirstSelectableDate({
   required List<DoctorSchedule> schedules,
   Set<DateTime> dayOffDates = const {},
@@ -175,7 +159,6 @@ DateTime? findFirstSelectableDate({
   return null;
 }
 
-/// Kiểm tra bác sĩ có ca làm việc vào thứ của [date] hay không (chưa xét giờ qua).
 bool hasAnyScheduleForDate(DateTime date, List<DoctorSchedule> schedules) {
   final targetDow = toBackendDayOfWeek(date);
   return schedules.any(
@@ -183,12 +166,6 @@ bool hasAnyScheduleForDate(DateTime date, List<DoctorSchedule> schedules) {
   );
 }
 
-/// Sinh danh sách slot 1 giờ cho ngày [date] từ danh sách [schedules].
-/// - Quy tắc slot lẻ cuối ca: mỗi slot dài đúng 60 phút (`current + 60 <= endMinutes`),
-///   phần lẻ nhỏ hơn 60 phút ở cuối ca bị BỎ (ví dụ 07:00-11:30 → 07:00-08:00..10:00-11:00).
-/// - Nhiều ca trong cùng ngày: gộp lại, loại trùng và sắp xếp tăng dần theo giờ.
-/// - Nếu [date] là ngày hôm nay (theo UTC+7 từ [now]): lọc bỏ slot có giờ bắt đầu `<= giờ hiện tại`.
-/// - Nếu [date] là ngày quá khứ (trước hôm nay theo UTC+7): trả về danh sách rỗng.
 List<BookingTimeSlot> generateHourlySlotsForDate({
   required DateTime date,
   required List<DoctorSchedule> schedules,
@@ -226,7 +203,6 @@ List<BookingTimeSlot> generateHourlySlotsForDate({
     var current = startMin;
     while (current + 60 <= endMin) {
       final slotEnd = current + 60;
-      // Lọc slot đã qua trong ngày hôm nay (khớp OrderService: slotStart <= currentTimeOfDay)
       if (!isToday || current > nowMinutes) {
         final label =
             '${formatMinutesToHHmm(current)}-${formatMinutesToHHmm(slotEnd)}';
@@ -249,8 +225,6 @@ List<BookingTimeSlot> generateHourlySlotsForDate({
   return result;
 }
 
-/// Ánh xạ lỗi từ API đặt lịch/giỏ hàng sang thông báo tiếng Việt thân thiện.
-/// Ưu tiên kiểm tra `errorCode` trước `statusCode` (ví dụ backend trả 400 cho `DOCTOR_NOT_FOUND`).
 String mapBookingErrorMessage(Object error) {
   if (error is ApiException) {
     switch (error.errorCode) {
@@ -278,7 +252,6 @@ String mapBookingErrorMessage(Object error) {
       return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
     }
 
-    // Lỗi 400 ValidationProblemDetails (không có errorCode): lấy message đầu tiên trong fieldErrors
     if (error.fieldErrors.isNotEmpty) {
       for (final messages in error.fieldErrors.values) {
         for (final msg in messages) {

@@ -151,7 +151,6 @@ void main() {
       expect(order.paymentStatusLabel, 'Đã thanh toán');
       expect(order.isPaid, isTrue);
       expect(order.transactionId, 'VNP123456');
-      // 07:15 UTC -> 14:15 UTC+7
       expect(order.createdAtFormatted, '25/11/2026 14:15');
 
       expect(order.orderDetails.length, 1);
@@ -172,7 +171,7 @@ void main() {
         'userId': null,
         'user': {'fullName': 'Tên từ nested user'},
         'totalAmount': '200000',
-        'status': 2, // enum số fallback -> Completed
+        'status': 2,
         'paymentMethod': null,
         'paymentStatus': null,
         'orderDetails': null,
@@ -292,7 +291,7 @@ void main() {
               id: 1,
               status: body['status'] as String,
               cancellationReason: body['cancellationReason'] as String?,
-              paymentStatus: 'Unpaid', // PaymentStatus giữ nguyên
+              paymentStatus: 'Unpaid',
               orderDetails: [
                 sampleOrderDetailItemJson(
                   orderId: 1,
@@ -392,7 +391,6 @@ void main() {
       final cancelledDeco =
           containerOf('chip-cancelled').decoration! as BoxDecoration;
 
-      // Pending=vàng, Confirmed=xanh, Completed=xám, Cancelled=đỏ
       expect(pendingDeco.color, const Color(0xfffef3c7));
       expect(confirmedDeco.color, const Color(0xffdbeafe));
       expect(completedDeco.color, const Color(0xfff1f5f9));
@@ -485,10 +483,8 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      // 1. Loading
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-      // 2. Error
       firstCompleter.complete(
         jsonResponse(
           {
@@ -504,7 +500,6 @@ void main() {
       expect(find.text('Đã xảy ra lỗi hệ thống nghiêm trọng!'), findsOneWidget);
       expect(find.text('Thử lại'), findsOneWidget);
 
-      // Bấm Thử lại -> trả về danh sách rỗng (3. Empty)
       await tester.ensureVisible(find.text('Thử lại'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thử lại'));
@@ -599,12 +594,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Kiểm tra dữ liệu trang 1 (tên user, ngày đặt, trạng thái, tổng tiền)
       expect(find.text('Khách Hàng 1'), findsOneWidget);
       expect(find.text('Ngày đặt: 25/11/2026 14:30'), findsWidgets);
       expect(find.text('200.000 đ'), findsWidgets);
 
-      // Scroll xuống cuối để kích hoạt lazy loading trang 2
       for (var attempt = 0;
           attempt < 5 && !requests.any((u) => u.queryParameters['page'] == '2');
           attempt++) {
@@ -624,7 +617,6 @@ void main() {
       expect(find.text('Khách Hàng Trang 2'), findsOneWidget);
       expect(find.text('450.000 đ'), findsOneWidget);
 
-      // Lọc theo trạng thái Confirmed
       final confirmedFilter = find.byKey(const ValueKey('order-filter-Confirmed'));
       await tester.ensureVisible(confirmedFilter);
       await tester.pumpAndSettle();
@@ -635,7 +627,6 @@ void main() {
       expect(find.text('500.000 đ'), findsOneWidget);
       expect(requests.last.queryParameters['status'], 'Confirmed');
 
-      // Pull-to-refresh gọi lại trang 1
       final countBeforeRefresh = requests.length;
       await tester.fling(find.byType(ListView), const Offset(0, 700), 1000);
       await tester.pumpAndSettle();
@@ -719,19 +710,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(listCalls, 1);
 
-      // Bấm vào card đơn #5
       final orderCard = find.byKey(const ValueKey('order-card-5'));
       await tester.ensureVisible(orderCard);
       await tester.pumpAndSettle();
       await tester.tap(orderCard);
       await tester.pumpAndSettle();
 
-      // Kiểm tra chi tiết OrderDetails
       expect(find.byType(AdminOrderDetailPage), findsOneWidget);
       expect(find.text('BS Nguyễn Minh Anh'), findsOneWidget);
       expect(find.text('STT #3'), findsOneWidget);
 
-      // Đổi trạng thái sang Confirmed
       final dropdownFinder = find.byKey(const ValueKey('order-status-dropdown'));
       await tester.ensureVisible(dropdownFinder);
       await tester.pumpAndSettle();
@@ -744,7 +732,6 @@ void main() {
       await tester.tap(confirmedItem);
       await tester.pumpAndSettle();
 
-      // Confirm dialog -> bấm Xác nhận
       expect(find.text('Xác nhận đổi trạng thái'), findsOneWidget);
       final confirmBtn = find.byKey(const ValueKey('confirm-status-change-button'));
       await tester.ensureVisible(confirmBtn);
@@ -752,7 +739,6 @@ void main() {
       await tester.tap(confirmBtn);
       await tester.pumpAndSettle();
 
-      // Quay lại danh sách -> tự động reload (listCalls == 2) và thấy chip Đã xác nhận
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -807,7 +793,6 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      // 1. Pending -> chỉ có Confirmed & Cancelled
       await pumpDetailWithStatus('Pending');
       var dropdown = tester.widget<DropdownButton<String>>(
         find.byKey(const ValueKey('order-status-dropdown')),
@@ -817,7 +802,6 @@ void main() {
         ['Confirmed', 'Cancelled'],
       );
 
-      // 2. Confirmed -> chỉ có Completed & Cancelled
       await pumpDetailWithStatus('Confirmed');
       dropdown = tester.widget<DropdownButton<String>>(
         find.byKey(const ValueKey('order-status-dropdown')),
@@ -827,7 +811,6 @@ void main() {
         ['Completed', 'Cancelled'],
       );
 
-      // 3. Completed -> không cho chọn trạng thái tiếp
       await pumpDetailWithStatus('Completed');
       expect(
         find.byKey(const ValueKey('order-status-dropdown')),
@@ -838,7 +821,6 @@ void main() {
         findsOneWidget,
       );
 
-      // 4. Cancelled -> không cho chọn trạng thái tiếp
       await pumpDetailWithStatus('Cancelled');
       expect(
         find.byKey(const ValueKey('order-status-dropdown')),
@@ -899,7 +881,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Mở dropdown và chọn Đã hủy
       final dropdownFinder = find.byKey(const ValueKey('order-status-dropdown'));
       await tester.ensureVisible(dropdownFinder);
       await tester.pumpAndSettle();
@@ -912,10 +893,8 @@ void main() {
       await tester.tap(cancelOption);
       await tester.pumpAndSettle();
 
-      // Dialog nhập lý do hủy xuất hiện
       expect(find.text('Lý do hủy đơn'), findsOneWidget);
 
-      // Thử bấm Tiếp tục khi chưa nhập -> báo lỗi bắt buộc nhập
       final reasonSubmitBtn = find.byKey(
         const ValueKey('cancellation-reason-submit-button'),
       );
@@ -927,14 +906,12 @@ void main() {
       expect(find.text('Vui lòng nhập lý do hủy'), findsOneWidget);
       expect(putBodies, isEmpty);
 
-      // Nhập chỉ khoảng trắng -> vẫn lỗi
       final reasonField = find.byKey(const ValueKey('cancellation-reason-field'));
       await tester.enterText(reasonField, '   ');
       await tester.tap(reasonSubmitBtn);
       await tester.pumpAndSettle();
       expect(find.text('Vui lòng nhập lý do hủy'), findsOneWidget);
 
-      // Nhập lý do hợp lệ -> Tiếp tục -> Confirm dialog
       await tester.enterText(reasonField, 'Bác sĩ bận công tác');
       await tester.tap(reasonSubmitBtn);
       await tester.pumpAndSettle();
@@ -942,7 +919,6 @@ void main() {
       expect(find.text('Xác nhận đổi trạng thái'), findsOneWidget);
       expect(find.text('Lý do hủy: Bác sĩ bận công tác'), findsOneWidget);
 
-      // Bấm Xác nhận
       final confirmBtn = find.byKey(const ValueKey('confirm-status-change-button'));
       await tester.ensureVisible(confirmBtn);
       await tester.pumpAndSettle();
@@ -1021,7 +997,6 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
 
-      // Đang gửi PUT -> khóa dropdown (onChanged == null) & hiện loading text
       expect(
         tester.widget<DropdownButton<String>>(dropdownFinder).onChanged,
         isNull,
@@ -1031,7 +1006,6 @@ void main() {
       await tester.pump();
       expect(putCalls, 1);
 
-      // Backend trả lỗi chuyển trạng thái sai (400)
       putCompleter.complete(
         jsonResponse(
           {
@@ -1048,7 +1022,6 @@ void main() {
         find.text('Chuyển trạng thái đơn hàng không hợp lệ!'),
         findsOneWidget,
       );
-      // Mở khóa dropdown trở lại và vẫn giữ trạng thái Pending
       expect(
         tester.widget<DropdownButton<String>>(dropdownFinder).onChanged,
         isNotNull,
@@ -1068,8 +1041,6 @@ void main() {
       tester,
     ) async {
       configureScreenSize(tester);
-      // Dùng role PATIENT trong SharedPreferences để tránh AdminOrderPage mặc định gọi mạng thật,
-      // đồng thời truyền currentUser ADMIN để dựng AdminDashboardPage.
       await SessionHepler.saveToken(createFakeJwt('PATIENT'));
 
       final statsClient = MockClient((request) async {
@@ -1344,7 +1315,6 @@ void main() {
         expect(find.text('Nguyễn Thị Mai'), findsOneWidget);
         expect(find.text('Khách Mặc Định'), findsNothing);
 
-        // Xóa từ khóa -> gọi lại trang 1 không kèm keyword
         await tester.tap(
           find.byKey(const ValueKey('admin-order-clear-search')),
         );
@@ -1452,7 +1422,6 @@ void main() {
 
         expect(find.text('Đơn Ban Đầu'), findsOneWidget);
 
-        // Nhập từ khóa + submit
         await tester.enterText(
           find.byKey(const ValueKey('admin-order-search-field')),
           'Bệnh Nhân',
@@ -1462,7 +1431,6 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Chọn khoảng ngày
         await tester.tap(
           find.byKey(const ValueKey('admin-order-date-filter-btn')),
         );
@@ -1478,7 +1446,6 @@ void main() {
         expect(requests.last.queryParameters['toDate'], '2026-11-25');
         expect(find.text('Bệnh Nhân Lọc Ngày 1'), findsOneWidget);
 
-        // Cuộn tải thêm trang 2 -> giữ nguyên keyword + fromDate + toDate
         for (
           var attempt = 0;
           attempt < 5 &&
@@ -1496,7 +1463,6 @@ void main() {
         expect(page2Req.queryParameters['fromDate'], '2026-11-01');
         expect(page2Req.queryParameters['toDate'], '2026-11-25');
 
-        // Xóa lọc ngày riêng lẻ
         await tester.tap(
           find.byKey(const ValueKey('admin-order-clear-date')),
         );
@@ -1510,7 +1476,6 @@ void main() {
         expect(requests.last.queryParameters.containsKey('fromDate'), isFalse);
         expect(requests.last.queryParameters.containsKey('toDate'), isFalse);
 
-        // Chọn trạng thái Đã hủy (trả về rỗng) -> bấm Xóa bộ lọc reset toàn bộ
         final cancelledChip = find.byKey(
           const ValueKey('order-filter-Cancelled'),
         );
@@ -1584,7 +1549,6 @@ void main() {
         expect(find.text('T2'), findsOneWidget);
         expect(find.text('CN'), findsOneWidget);
 
-        // Thử nhập sai định dạng -> báo lỗi tiếng Việt
         await tester.enterText(
           find.byKey(const ValueKey('date-range-start-input')),
           '32/13/2026',
@@ -1598,7 +1562,6 @@ void main() {
           findsOneWidget,
         );
 
-        // Nhập trực tiếp chuẩn Việt Nam dd/MM/yyyy -> hợp lệ
         await tester.enterText(
           find.byKey(const ValueKey('date-range-start-input')),
           '20/11/2026',
@@ -1614,7 +1577,6 @@ void main() {
         expect(requests.last.queryParameters['toDate'], '2026-11-25');
         expect(find.text('Từ 20/11/2026 đến 25/11/2026'), findsOneWidget);
 
-        // Mở lại và bấm chọn nhanh Tháng này
         await tester.tap(
           find.byKey(const ValueKey('admin-order-date-filter-btn')),
         );

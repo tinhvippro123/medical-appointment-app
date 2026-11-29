@@ -1,6 +1,5 @@
 import 'doctor.dart';
 
-/// Model đại diện cho một ngày nghỉ của bác sĩ từ backend
 class DoctorDayOff {
   final int id;
   final int doctorId;
@@ -18,16 +17,13 @@ class DoctorDayOff {
     this.updatedAt,
   });
 
-  /// Ngày đã chuẩn hóa chỉ gồm năm-tháng-ngày (00:00:00)
   DateTime get dateOnly => DateTime(date.year, date.month, date.day);
 
-  /// Định dạng ngày gửi API: "yyyy-MM-dd"
   static String formatApiDate(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-'
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
 
-  /// Định dạng ngày hiển thị UI: "dd/MM/yyyy"
   static String formatDisplayDate(DateTime date) =>
       '${date.day.toString().padLeft(2, '0')}/'
       '${date.month.toString().padLeft(2, '0')}/'
@@ -36,7 +32,6 @@ class DoctorDayOff {
   String get dateApiString => formatApiDate(dateOnly);
   String get dateDisplay => formatDisplayDate(dateOnly);
 
-  /// Tên thứ trong tuần của ngày nghỉ (tái dùng ánh xạ 0=Chủ nhật..6=Thứ 7)
   String get dayOfWeekLabel =>
       DoctorSchedule.dayOfWeekLabel(dateOnly.weekday % 7);
 
@@ -69,7 +64,6 @@ class DoctorDayOff {
   };
 }
 
-/// Dữ liệu đầu vào cho Form tạo mới ngày nghỉ bác sĩ
 class DoctorDayOffFormInput {
   final DateTime date;
   final String? reason;

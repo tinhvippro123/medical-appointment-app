@@ -7,7 +7,6 @@ import '../../config/app_config.dart';
 import '../../helpers/session_helper.dart';
 import 'api_exception.dart';
 
-/// Đại diện cho 1 file tải lên dạng bytes
 class MultipartFileItem {
   final String field;
   final List<int> bytes;
@@ -34,7 +33,6 @@ class MultipartFileItem {
 }
 
 class ApiClient {
-  /// Callback toàn cục khi nhận HTTP 401 trên request có đính kèm token (hết hạn / bị thu hồi phiên)
   static Future<void> Function()? onUnauthorized;
 
   ApiClient({
@@ -58,8 +56,6 @@ class ApiClient {
 
   String get baseUrl => _baseUrl;
 
-  /// Chuẩn hóa đường dẫn ảnh: trả null nếu path rỗng, giữ nguyên nếu đã là URL tuyệt đối,
-  /// ghép an toàn với baseUrl nếu là đường dẫn tương đối.
   String? imageUrl(String? path) {
     if (path == null) return null;
     final trimmed = path.trim();
@@ -125,7 +121,6 @@ class ApiClient {
     }
 
     if (is2xx) {
-      // 204 No Content hoặc body rỗng trả về null
       if (response.statusCode == 204 || decodedBody == null) {
         return null;
       }
@@ -139,7 +134,6 @@ class ApiClient {
       }
     }
 
-    // Ném ApiException khi statusCode < 200 hoặc >= 300 (bao gồm cả 401)
     throw ApiException.fromResponse(response.statusCode, decodedBody);
   }
 
@@ -252,7 +246,6 @@ class ApiClient {
     return _send(req, timeout: timeout);
   }
 
-  /// Gửi multipart request với các trường và file dạng bytes (chạy được cả mobile và web)
   Future<dynamic> sendMultipart({
     required String method,
     required String path,
@@ -294,7 +287,6 @@ class ApiClient {
     return _send(req, timeout: timeout);
   }
 
-  /// Hỗ trợ gửi trực tiếp một `http.MultipartRequest` đã được cấu hình trước
   Future<dynamic> sendMultipartRequest(
     http.MultipartRequest request, {
     Duration? timeout,

@@ -61,7 +61,6 @@ class DoctorSearchCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Tên & Học vị bác sĩ
                     Text(
                       doctor.qualification != null && doctor.qualification!.trim().isNotEmpty
                           ? '${doctor.qualification!.trim()} ${doctor.fullName}'
@@ -77,7 +76,6 @@ class DoctorSearchCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
 
-                    // Chuyên khoa
                     Row(
                       children: [
                         const Icon(
@@ -102,7 +100,6 @@ class DoctorSearchCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
 
-                    // Năm kinh nghiệm nếu có
                     if (doctor.experienceYears > 0) ...[
                       Row(
                         children: [
@@ -124,7 +121,6 @@ class DoctorSearchCard extends StatelessWidget {
                       const SizedBox(height: 4),
                     ],
 
-                    // Phí khám
                     Row(
                       children: [
                         const Icon(

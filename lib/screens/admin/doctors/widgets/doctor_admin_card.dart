@@ -108,7 +108,6 @@ class DoctorAdminCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
 
-                        // Chuyên khoa
                         Row(
                           children: [
                             const Icon(
@@ -133,7 +132,6 @@ class DoctorAdminCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
 
-                        // Phòng khám
                         Row(
                           children: [
                             const Icon(
@@ -195,7 +193,6 @@ class DoctorAdminCard extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Nút Lịch làm việc
                       OutlinedButton.icon(
                         key: ValueKey('schedule-doctor-${doctor.id}'),
                         onPressed: onSchedule,
@@ -223,7 +220,6 @@ class DoctorAdminCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
 
-                      // Nút xóa
                       IconButton(
                         key: ValueKey('delete-doctor-${doctor.id}'),
                         onPressed: onDelete,

@@ -7,7 +7,6 @@ import 'package:medical_appointment_app/repositories/admin_order_repository.dart
 import 'package:medical_appointment_app/screens/admin/orders/admin_order_detail_page.dart';
 import 'package:medical_appointment_app/screens/admin/orders/widgets/order_status_chip.dart';
 
-/// Màn hình quản lý danh sách đơn đặt lịch dành cho Quản trị viên (ADMIN)
 class AdminOrderPage extends StatefulWidget {
   const AdminOrderPage({
     super.key,

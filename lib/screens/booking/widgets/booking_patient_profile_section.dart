@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/patient_profile.dart';
 
-/// Thành phần chọn hồ sơ bệnh nhân gọn (dropdown) trong màn đặt lịch khám.
 class BookingPatientProfileSection extends StatelessWidget {
   const BookingPatientProfileSection({
     super.key,

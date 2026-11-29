@@ -1,4 +1,3 @@
-/// Model phân trang dùng chung cho mọi danh sách từ backend
 class PagedResult<T> {
   final List<T> items;
   final int totalCount;
@@ -18,7 +17,6 @@ class PagedResult<T> {
     required this.hasNextPage,
   });
 
-  /// Factory builder generic từ Map JSON
   factory PagedResult.fromJson(
     Map<String, dynamic> json,
     T Function(dynamic itemJson) fromJsonT,
@@ -44,7 +42,6 @@ class PagedResult<T> {
     );
   }
 
-  /// Khởi tạo đối tượng phân trang rỗng
   factory PagedResult.empty({int page = 1, int pageSize = 10}) => PagedResult<T>(
     items: const [],
     totalCount: 0,

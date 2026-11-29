@@ -356,7 +356,6 @@ class _OrderDetailPageState extends State<_OrderDetailPage> {
   );
 }
 
-/// Dùng chung cho kết quả checkout và chi tiết trong lịch sử khám.
 class OrderInfo extends StatefulWidget {
   const OrderInfo({
     super.key,

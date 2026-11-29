@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../booking_logic.dart';
 
-/// Lưới chip chọn khung giờ khám 1 giờ theo ngày đã chọn
 class BookingSlotGrid extends StatelessWidget {
   const BookingSlotGrid({
     super.key,

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:medical_appointment_app/models/order.dart';
 
-/// Bảng màu hiển thị cho từng trạng thái đơn đặt lịch
 class OrderStatusStyle {
   const OrderStatusStyle({
     required this.label,
@@ -18,8 +17,6 @@ class OrderStatusStyle {
   final IconData icon;
 }
 
-/// Widget chip hiển thị trạng thái đơn đặt lịch với màu sắc phân biệt rõ ràng:
-/// Pending = vàng, Confirmed = xanh, Completed = xám, Cancelled = đỏ.
 class OrderStatusChip extends StatelessWidget {
   const OrderStatusChip({
     super.key,

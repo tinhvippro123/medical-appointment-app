@@ -45,16 +45,12 @@ void main() {
     });
 
     test('decodeRoleFromToken trả về null khi token hỏng hoặc không chứa claim role', () {
-      // 1. Chuỗi không đúng cấu trúc JWT (không đủ dấu chấm)
       expect(SessionHepler.decodeRoleFromToken('invalid_token_string'), isNull);
 
-      // 2. Chuỗi rỗng
       expect(SessionHepler.decodeRoleFromToken(''), isNull);
 
-      // 3. Payload không phải base64 hợp lệ
       expect(SessionHepler.decodeRoleFromToken('header.invalid#base64.signature'), isNull);
 
-      // 4. Payload hợp lệ nhưng không có claim role
       final tokenNoRole = createFakeJwt({'sub': '10', 'name': 'User'});
       expect(SessionHepler.decodeRoleFromToken(tokenNoRole), isNull);
     });
@@ -92,7 +88,6 @@ void main() {
         baseUrl: 'http://test.api',
       );
 
-      // Best-effort: lỗi dọn giỏ không ném Exception ra ngoài và vẫn xóa sạch token, role
       await SessionHepler.clear(
         clearRemoteCart: true,
         cartRepository: failingCartRepo,

@@ -163,35 +163,30 @@ void main() {
   group('2. Gom và sắp xếp lịch theo thứ Unit Tests', () {
     test('Gom nhiều ca trong ngày và sắp xếp từ Thứ 2 đến Chủ nhật', () {
       final rawSchedules = [
-        // Chủ nhật (0)
         const DoctorSchedule(
           id: 1,
           dayOfWeek: 0,
           startTime: '08:00:00',
           endTime: '11:30:00',
         ),
-        // Thứ 6 (5)
         const DoctorSchedule(
           id: 2,
           dayOfWeek: 5,
           startTime: '13:30:00',
           endTime: '17:00:00',
         ),
-        // Thứ 2 ca chiều (1)
         const DoctorSchedule(
           id: 3,
           dayOfWeek: 1,
           startTime: '13:30:00',
           endTime: '17:00:00',
         ),
-        // Thứ 2 ca sáng (1)
         const DoctorSchedule(
           id: 4,
           dayOfWeek: 1,
           startTime: '07:00:00',
           endTime: '11:30:00',
         ),
-        // Thứ 4 (3)
         const DoctorSchedule(
           id: 5,
           dayOfWeek: 3,
@@ -202,27 +197,21 @@ void main() {
 
       final grouped = GroupedDoctorSchedule.groupAndSort(rawSchedules);
 
-      // Phải có 4 nhóm: Thứ 2, Thứ 4, Thứ 6, Chủ nhật
       expect(grouped.length, 4);
 
-      // 1. Thứ 2 (dayOfWeek: 1)
       expect(grouped[0].dayOfWeek, 1);
       expect(grouped[0].dayName, 'Thứ 2');
-      // Sắp xếp ca sáng trước, ca chiều sau: 07:00-11:30, 13:30-17:00
       expect(grouped[0].timeSlotsDisplay, '07:00-11:30, 13:30-17:00');
       expect(grouped[0].fullDisplay, 'Thứ 2: 07:00-11:30, 13:30-17:00');
 
-      // 2. Thứ 4 (dayOfWeek: 3)
       expect(grouped[1].dayOfWeek, 3);
       expect(grouped[1].dayName, 'Thứ 4');
       expect(grouped[1].timeSlotsDisplay, '07:30-11:30');
 
-      // 3. Thứ 6 (dayOfWeek: 5)
       expect(grouped[2].dayOfWeek, 5);
       expect(grouped[2].dayName, 'Thứ 6');
       expect(grouped[2].timeSlotsDisplay, '13:30-17:00');
 
-      // 4. Chủ nhật (dayOfWeek: 0) nằm cuối cùng
       expect(grouped[3].dayOfWeek, 0);
       expect(grouped[3].dayName, 'Chủ nhật');
       expect(grouped[3].timeSlotsDisplay, '08:00-11:30');
@@ -343,10 +332,8 @@ void main() {
         ),
       );
 
-      // Đang loading
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-      // Giải phóng completer
       completer.complete(http.Response.bytes(
         utf8.encode(jsonEncode(sampleDoctorDetailJson(id: 1))),
         200,
@@ -423,11 +410,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Hiển thị thông báo lỗi
       expect(find.text('Lỗi máy chủ nội bộ'), findsOneWidget);
       expect(find.text('Thử lại'), findsOneWidget);
 
-      // Nhấn Thử lại
       await tester.tap(find.text('Thử lại'));
       await tester.pumpAndSettle();
 
@@ -492,26 +477,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Header
       expect(find.text('CKII Trần Thị B'), findsOneWidget);
 
-      // Section thông tin
       expect(find.text('Khoa Tim mạch'), findsWidgets);
       expect(find.text('15 năm'), findsOneWidget);
       expect(find.text('250.000 đ'), findsOneWidget);
       expect(find.text('0988776655'), findsOneWidget);
       expect(find.text('tranthib@gmail.com'), findsOneWidget);
 
-      // Section phòng khám
       expect(find.text('Phòng 402, Tầng 4'), findsOneWidget);
 
-      // Section lịch làm việc
       expect(find.text('Thứ 2'), findsOneWidget);
       expect(find.text('07:00-11:30'), findsOneWidget);
       expect(find.text('Lịch nghỉ sắp tới'), findsOneWidget);
       expect(find.text('Thứ 4 · 02/12/2026'), findsOneWidget);
 
-      // Nút Đặt lịch khám
       expect(find.text('Đặt lịch khám'), findsOneWidget);
     });
   });
@@ -546,7 +526,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Tiêu đề 'Bác sĩ liên quan' bị ẩn hoàn toàn
       expect(find.text('Bác sĩ liên quan'), findsNothing);
       expect(find.byType(RelatedDoctorCard), findsNothing);
     });
@@ -593,12 +572,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Hiển thị section 'Bác sĩ liên quan'
       expect(find.text('Bác sĩ liên quan'), findsOneWidget);
       expect(find.byType(RelatedDoctorCard), findsOneWidget);
       expect(find.text('7 năm KN'), findsOneWidget);
 
-      // Cuộn đến card bác sĩ liên quan và bấm
       await tester.ensureVisible(find.byType(RelatedDoctorCard));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(RelatedDoctorCard));
@@ -650,12 +627,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Trang chính vẫn hiển thị tốt
       expect(find.text('Khoa Tim mạch'), findsWidgets);
-      // Khu vực related hiển thị lỗi cục bộ
       expect(find.text('Không thể tải bác sĩ liên quan'), findsOneWidget);
 
-      // Cuộn đến nút thử lại trong khu vực related và bấm
       await tester.ensureVisible(find.text('Thử lại'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Thử lại'));
@@ -738,7 +712,7 @@ void main() {
 
   group('6. Nút "Đặt lịch khám" Widget Tests', () {
     testWidgets('Chưa đăng nhập -> hiện SnackBar yêu cầu và điều hướng sang LoginPage', (tester) async {
-      SharedPreferences.setMockInitialValues({}); // không có jwt_token
+      SharedPreferences.setMockInitialValues({});
 
       final mockClient = MockClient((request) async {
         if (request.url.path == '/api/doctors/1') {
@@ -768,11 +742,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Bấm nút Đặt lịch khám
       await tester.tap(find.text('Đặt lịch khám'));
       await tester.pumpAndSettle();
 
-      // Kiểm tra chuyển sang màn hình LoginPage
       expect(find.byType(LoginPage), findsOneWidget);
       expect(find.text('Vui lòng đăng nhập để đặt lịch khám'), findsOneWidget);
     });
@@ -811,12 +783,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Bấm nút Đặt lịch khám
       await tester.tap(find.text('Đặt lịch khám'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      // Không crash và hiện thông báo SnackBar
       expect(find.text('Chức năng đang phát triển'), findsOneWidget);
     });
 
@@ -861,7 +831,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Bấm nút Đặt lịch khám
       await tester.tap(find.text('Đặt lịch khám'));
       await tester.pumpAndSettle();
 

@@ -1,4 +1,3 @@
-/// Model đại diện cho phòng khám
 class Room {
   final int id;
   final String roomNumber;
@@ -18,7 +17,6 @@ class Room {
     this.updatedAt,
   });
 
-  /// Chuỗi hiển thị tên phòng và tầng cho Dropdown
   String get displayLabel => 'Phòng $roomNumber (Tầng $floor)';
 
   factory Room.fromJson(Map<String, dynamic> json) => Room(

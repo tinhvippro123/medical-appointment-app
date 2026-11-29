@@ -43,7 +43,6 @@ class ApiException implements Exception {
       message = body.trim();
     }
 
-    // Gán thông báo mặc định nếu chưa có
     if (message == 'Đã có lỗi xảy ra. Vui lòng thử lại.') {
       if (statusCode == 401) {
         message = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';

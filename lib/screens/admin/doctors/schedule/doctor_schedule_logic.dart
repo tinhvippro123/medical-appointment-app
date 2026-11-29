@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:medical_appointment_app/core/network/api_exception.dart';
 
-// Backend quy ước 0 = Chủ nhật, 1 = Thứ 2 .. 6 = Thứ 7
 const List<int> orderedScheduleDays = [1, 2, 3, 4, 5, 6, 0];
 
-// Ngày hiện tại (00:00:00) theo giờ Việt Nam (UTC+7)
 DateTime vietnamToday([DateTime? now]) {
   final DateTime vn;
   if (now == null) {

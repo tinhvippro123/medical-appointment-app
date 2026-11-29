@@ -244,7 +244,6 @@ void main() {
         expect(find.byType(QrImageView), findsNothing);
         expect(find.text('Cổng thanh toán VNPay Sandbox'), findsOneWidget);
 
-        // Chưa nhập số thẻ mà bấm Tiếp tục -> báo lỗi
         await tester.tap(find.byKey(const ValueKey('vnpay-card-continue-btn')));
         await tester.pumpAndSettle();
         expect(
@@ -252,7 +251,6 @@ void main() {
           findsOneWidget,
         );
 
-        // Nhập thẻ ATM -> Tiếp tục sang bước OTP -> Nhập sai OTP -> Nhập đúng OTP 123456
         await tester.enterText(
           find.byKey(const ValueKey('vnpay-card-number-field')),
           '9704198526191432198',

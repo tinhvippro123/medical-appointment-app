@@ -103,9 +103,8 @@ void main() {
   testWidgets(
     'BookingPage tự hiện lịch chọn ngày khi initialDate trúng ngày bác sĩ nghỉ',
     (tester) async {
-      // 2026-12-07 là Thứ 2 (DayOfWeek = 1)
-      final now = DateTime.utc(2026, 12, 7, 1, 0); // 08:00 VN
-      final dayOffDate = DateTime(2026, 12, 8); // Thứ 3 (DayOfWeek = 2)
+      final now = DateTime.utc(2026, 12, 7, 1, 0);
+      final dayOffDate = DateTime(2026, 12, 8);
 
       final mockClient = MockClient((req) async {
         if (req.url.path == '/api/doctors/1') {
@@ -183,7 +182,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Dù có initialDate nhưng trúng ngày nghỉ -> CalendarDatePicker phải hiện để người dùng đổi ngày
       expect(find.byType(CalendarDatePicker), findsOneWidget);
       expect(find.text('Bác sĩ nghỉ vào ngày đã chọn.'), findsOneWidget);
     },

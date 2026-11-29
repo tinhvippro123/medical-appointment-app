@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Reveals content once without timers or perpetual animations.
 class RevealContent extends StatelessWidget {
   const RevealContent({super.key, required this.child, this.order = 0});
   final Widget child;

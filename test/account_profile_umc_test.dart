@@ -148,7 +148,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Kiểm tra Header UMC Care che SĐT & các nhóm mục
       expect(find.text('037****855'), findsOneWidget);
       expect(find.text('Thông tin cá nhân'), findsOneWidget);
       expect(find.text('Thay đổi mật khẩu'), findsOneWidget);
@@ -156,7 +155,6 @@ void main() {
       expect(find.text('Điều khoản dịch vụ'), findsOneWidget);
       expect(find.text('Phiên bản'), findsOneWidget);
 
-      // Bấm Thông tin cá nhân -> mở thẳng PersonalInfoPage, KHÔNG hiện popup NHẬP MẬT KHẨU
       await tester.tap(find.byKey(const ValueKey('account-personal-info-row')));
       await tester.pumpAndSettle();
 
@@ -164,7 +162,6 @@ void main() {
       expect(find.byType(PersonalInfoPage), findsOneWidget);
       expect(find.text('Thông tin tài khoản'), findsOneWidget);
 
-      // Đổi Họ và tên lót = "Lê Thanh", Tên = "Tính", Email mới
       await tester.enterText(
         find.byKey(const ValueKey('personal-info-last-middle-field')),
         'Lê Thanh',
@@ -184,7 +181,6 @@ void main() {
       expect(updatedPayload?['fullName'], 'Lê Thanh Tính');
       expect(updatedPayload?['email'], 'lethanhtinh2004@gmail.com');
 
-      // Quay về AccountPage -> tên mới Lê Thanh Tính + Banner xanh nổi phía trên
       expect(find.text('Lê Thanh Tính'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('account-top-success-banner')),
@@ -192,13 +188,11 @@ void main() {
       );
       expect(find.text('Cập nhật thông tin thành công.'), findsOneWidget);
 
-      // Bấm Thay đổi mật khẩu -> hiện popup NHẬP MẬT KHẨU
       await tester.tap(find.byKey(const ValueKey('account-change-pw-row')));
       await tester.pumpAndSettle();
 
       expect(find.text('NHẬP MẬT KHẨU'), findsOneWidget);
 
-      // Nhập mật khẩu sai -> báo lỗi ngay trong dialog
       await tester.enterText(
         find.byKey(const ValueKey('verify-owner-password-field')),
         'sai-mk',
@@ -207,7 +201,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Mật khẩu cũ không chính xác!'), findsOneWidget);
 
-      // Nhập mật khẩu đúng -> mở màn ChangePasswordPage
       await tester.enterText(
         find.byKey(const ValueKey('verify-owner-password-field')),
         '123456',
@@ -217,7 +210,6 @@ void main() {
 
       expect(find.byType(ChangePasswordPage), findsOneWidget);
 
-      // Cho hết timer 4s của banner để không còn pending timer
       await tester.pump(const Duration(seconds: 5));
     },
   );

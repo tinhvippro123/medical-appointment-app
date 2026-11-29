@@ -10,7 +10,6 @@ class DoctorRepository {
 
   ApiClient get apiClient => _apiClient;
 
-  /// Lấy danh sách bác sĩ có phân trang
   Future<PagedResult<Doctor>> getDoctors({int page = 1, int pageSize = 10}) async {
     final res = await _apiClient.get(
       '/api/doctors',
@@ -26,7 +25,6 @@ class DoctorRepository {
     );
   }
 
-  /// Lấy danh sách bác sĩ đang hoạt động trong chuyên khoa.
   Future<PagedResult<Doctor>> getDepartmentDoctors(
     int departmentId, {
     int page = 1,
@@ -42,13 +40,11 @@ class DoctorRepository {
     );
   }
 
-  /// Lấy chi tiết thông tin bác sĩ theo id
   Future<Doctor> getDoctorById(int id) async {
     final res = await _apiClient.get('/api/doctors/$id');
     return Doctor.fromJson(res as Map<String, dynamic>);
   }
 
-  /// Lấy danh sách ngày nghỉ của bác sĩ trong khoảng [from, to] (GET /api/doctors/{doctorId}/day-offs)
   Future<List<DoctorDayOff>> getDoctorDayOffs(
     int doctorId, {
     DateTime? from,
@@ -74,7 +70,6 @@ class DoctorRepository {
     return [];
   }
 
-  /// Lấy danh sách bác sĩ cùng chuyên khoa (GET /api/doctors/{id}/related)
   Future<PagedResult<Doctor>> getRelatedDoctors(
     int id, {
     int page = 1,
@@ -94,7 +89,6 @@ class DoctorRepository {
     );
   }
 
-  /// Tìm kiếm bác sĩ theo từ khóa và chuyên khoa có phân trang (GET /api/doctors/search)
   Future<PagedResult<Doctor>> searchDoctors({
     String? keyword,
     int? departmentId,
@@ -123,7 +117,6 @@ class DoctorRepository {
     );
   }
 
-  /// Thêm bác sĩ mới (POST /api/doctors) dùng multipart/form-data
   Future<Doctor> createDoctor(
     DoctorFormInput input, {
     List<int>? imageBytes,
@@ -151,7 +144,6 @@ class DoctorRepository {
     return Doctor.fromJson(res as Map<String, dynamic>);
   }
 
-  /// Cập nhật thông tin bác sĩ (PUT /api/doctors/:id) dùng multipart/form-data
   Future<Doctor> updateDoctor(
     int id,
     DoctorFormInput input, {
@@ -180,11 +172,9 @@ class DoctorRepository {
     return Doctor.fromJson(res as Map<String, dynamic>);
   }
 
-  /// Xóa mềm bác sĩ (DELETE /api/doctors/:id)
   Future<void> deleteDoctor(int id) async {
     await _apiClient.delete('/api/doctors/$id');
   }
 
-  /// Chuẩn hóa URL ảnh đại diện
   String? imageUrl(String? path) => _apiClient.imageUrl(path);
 }

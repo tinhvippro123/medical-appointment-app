@@ -207,7 +207,6 @@ void main() {
     });
 
     test('Validate ngày nghỉ theo UTC+7: hôm nay được, quá khứ bị chặn', () {
-      // 2026-11-25 18:00 UTC = 2026-11-26 01:00 tại Việt Nam
       final utcNow = DateTime.utc(2026, 11, 25, 18, 0);
       expect(vietnamToday(utcNow), DateTime(2026, 11, 26));
 
@@ -588,10 +587,8 @@ void main() {
         ),
       );
 
-      // 1. Trạng thái Loading
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-      // Giải phóng lần 1 -> sang lần 2? Không, lần 1 trả về lỗi!
       loadingCompleter.complete(
         jsonResponse(
           {'statusCode': 500, 'message': 'Lỗi kết nối lịch làm việc'},
@@ -600,11 +597,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 2. Trạng thái Lỗi + Thử lại
       expect(find.text('Lỗi kết nối lịch làm việc'), findsOneWidget);
       expect(find.byKey(const ValueKey('schedules-retry-button')), findsOneWidget);
 
-      // Nhấn Thử lại -> lần 2 trả lỗi -> nhấn Thử lại lần nữa -> lần 3 trả rỗng
       await tester.tap(find.byKey(const ValueKey('schedules-retry-button')));
       await tester.pumpAndSettle();
       expect(find.text('Lỗi tải lịch làm việc'), findsOneWidget);
@@ -612,14 +607,11 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('schedules-retry-button')));
       await tester.pumpAndSettle();
 
-      // 3. Trạng thái Rỗng
       expect(find.text('Chưa có lịch làm việc'), findsOneWidget);
 
-      // Tải lại lần 4 -> Có dữ liệu gom theo thứ
       await tester.tap(find.text('Tải lại'));
       await tester.pumpAndSettle();
 
-      // 4. Trạng thái Dữ liệu
       expect(find.text('BS Nguyễn Văn A'), findsOneWidget);
       expect(find.text('Thứ 2: 07:00-11:30'), findsOneWidget);
       expect(find.text('Thứ 4: 13:00-17:00'), findsOneWidget);
@@ -675,26 +667,21 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Chuyển sang tab Ngày nghỉ khi request đang chờ Completer
       await tester.tap(find.byKey(const ValueKey('day-offs-tab')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
 
-      // 1. Trạng thái Loading của tab Ngày nghỉ
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-      // 2. Giải phóng -> Rỗng
       dayOffCompleter.complete(jsonResponse([]));
       await tester.pumpAndSettle();
       expect(find.text('Chưa có ngày nghỉ nào'), findsOneWidget);
 
-      // 3. Tải lại -> Lỗi + Thử lại
       await tester.tap(find.text('Tải lại'));
       await tester.pumpAndSettle();
       expect(find.text('Lỗi tải danh sách ngày nghỉ'), findsOneWidget);
       expect(find.byKey(const ValueKey('day-offs-retry-button')), findsOneWidget);
 
-      // 4. Bấm Thử lại -> Dữ liệu
       await tester.tap(find.byKey(const ValueKey('day-offs-retry-button')));
       await tester.pumpAndSettle();
       expect(find.text('Thứ 4, 25/11/2026'), findsOneWidget);
@@ -778,7 +765,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Thêm lịch mới qua FAB + TimeOfDay picker thật
       await tester.tap(find.byKey(const ValueKey('add-schedule-fab')));
       await tester.pumpAndSettle();
 
@@ -817,7 +803,6 @@ void main() {
       expect(find.text('Thêm lịch làm việc thành công.'), findsOneWidget);
       expect(find.text('Thứ 4: 07:00-11:30'), findsOneWidget);
 
-      // 2. Bấm vào lịch hiện có -> mở cùng form để sửa
       await tester.ensureVisible(find.byKey(const ValueKey('schedule-item-10')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('schedule-item-10')));
@@ -838,7 +823,6 @@ void main() {
       expect(lastPutBody?['maxPatients'], 30);
       expect(find.text('Tối đa 30 bệnh nhân'), findsOneWidget);
 
-      // 3. Xóa lịch: Hủy không xóa -> Xác nhận xóa và tải lại
       await tester.ensureVisible(
         find.byKey(const ValueKey('delete-schedule-11')),
       );
@@ -863,7 +847,6 @@ void main() {
       expect(deleteCalls, 1);
       expect(find.text('Thứ 4: 07:00-11:30'), findsNothing);
 
-      // 4. Swipe để xóa lịch còn lại (id: 10) -> hiện confirm dialog
       await tester.ensureVisible(
         find.byKey(const ValueKey('schedule-dismiss-10')),
       );
@@ -923,7 +906,6 @@ void main() {
         ),
       );
 
-      // Submit khi chưa chọn thứ/giờ -> hiện lỗi validate
       await tester.ensureVisible(
         find.byKey(const ValueKey('submit-schedule-button')),
       );
@@ -935,7 +917,6 @@ void main() {
       expect(find.text('Vui lòng chọn giờ bắt đầu'), findsOneWidget);
       expect(find.text('Vui lòng chọn giờ kết thúc'), findsOneWidget);
 
-      // Chọn thứ + start >= end + maxPatients = 0
       await tester.ensureVisible(
         find.byKey(const ValueKey('schedule-day-dropdown')),
       );
@@ -985,7 +966,6 @@ void main() {
       );
       expect(postCount, 0);
 
-      // Nhập hợp lệ -> test chống bấm đúp và lỗi backend
       await tester.ensureVisible(
         find.byKey(const ValueKey('schedule-start-time-field')),
       );
@@ -1021,7 +1001,6 @@ void main() {
       );
       expect(disabledSubmitBtn.onPressed, isNull);
 
-      // Bấm lần 2 trong lúc đang gửi
       await tester.tap(find.byKey(const ValueKey('submit-schedule-button')));
       await tester.pump();
 
@@ -1108,13 +1087,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Chuyển sang tab Ngày nghỉ và mở form thêm
       await tester.tap(find.byKey(const ValueKey('day-offs-tab')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('add-day-off-fab')));
       await tester.pumpAndSettle();
 
-      // Chọn ngày bằng DatePicker thật (mặc định mở ở hôm nay 25/11/2026)
       await tester.tap(find.byKey(const ValueKey('day-off-date-field')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('OK'));
@@ -1131,7 +1108,6 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('submit-day-off-button')));
       await tester.pumpAndSettle();
 
-      // Hiển thị đúng message backend khi ngày đã có đơn
       expect(find.byKey(const ValueKey('day-off-form-error')), findsOneWidget);
       expect(
         find.text(
@@ -1140,7 +1116,6 @@ void main() {
         findsOneWidget,
       );
 
-      // Gửi lại thành công -> đóng form và tải lại danh sách
       failWithOrders = false;
       await tester.ensureVisible(
         find.byKey(const ValueKey('submit-day-off-button')),
@@ -1153,7 +1128,6 @@ void main() {
       expect(find.text('Thứ 4, 25/11/2026'), findsOneWidget);
       expect(find.text('Nghỉ phép'), findsOneWidget);
 
-      // Xác nhận xóa ngày nghỉ
       await tester.ensureVisible(find.byKey(const ValueKey('delete-day-off-21')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('delete-day-off-21')));
@@ -1215,7 +1189,6 @@ void main() {
         ),
       );
 
-      // Submit khi chưa chọn ngày -> báo lỗi
       await tester.ensureVisible(
         find.byKey(const ValueKey('submit-day-off-button')),
       );
@@ -1224,7 +1197,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Vui lòng chọn ngày nghỉ'), findsOneWidget);
 
-      // Ngày quá khứ -> báo lỗi & firstDate phải từ hôm nay
       await tester.ensureVisible(
         find.byKey(const ValueKey('day-off-date-field')),
       );
@@ -1245,7 +1217,6 @@ void main() {
       );
       expect(postCount, 0);
 
-      // Chọn hôm nay -> hợp lệ -> kiểm tra chống bấm đúp
       await tester.ensureVisible(
         find.byKey(const ValueKey('day-off-date-field')),
       );

@@ -151,7 +151,6 @@ void main() {
       await tester.tap(find.text('Xác nhận đặt lịch'));
       await tester.pumpAndSettle();
 
-      // Lần 1: Mở cổng VNPay nhưng bấm Back thoát ngang -> tự gọi DELETE /api/orders/9/unpaid
       expect(find.byType(OnlinePaymentPage), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -164,7 +163,6 @@ void main() {
         isTrue,
       );
 
-      // Lần 2: Xác nhận lại và nhập thẻ ATM + OTP 123456 hoàn tất thanh toán
       await tester.tap(find.text('Xác nhận đặt lịch'));
       await tester.pumpAndSettle();
 

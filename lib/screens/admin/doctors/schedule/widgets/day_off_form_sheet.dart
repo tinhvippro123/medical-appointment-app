@@ -5,7 +5,6 @@ import 'package:medical_appointment_app/repositories/doctor_day_off_repository.d
 import 'package:medical_appointment_app/screens/admin/doctors/schedule/doctor_schedule_logic.dart';
 import 'package:medical_appointment_app/screens/admin/doctors/schedule/widgets/form_error_banner.dart';
 
-/// Hàm chọn ngày tùy chỉnh (mặc định dùng `showDatePicker`, có thể override khi test)
 typedef DayOffDatePicker = Future<DateTime?> Function(
   BuildContext context,
   DateTime initialDate,
@@ -13,7 +12,6 @@ typedef DayOffDatePicker = Future<DateTime?> Function(
   DateTime lastDate,
 );
 
-/// Bottom sheet biểu mẫu thêm ngày nghỉ mới cho bác sĩ
 class DayOffFormSheet extends StatefulWidget {
   const DayOffFormSheet({
     super.key,

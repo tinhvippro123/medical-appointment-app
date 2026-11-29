@@ -94,7 +94,6 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
   Future<void> _initData() async {
     await _loadDepartments();
 
-    // Nếu sửa bác sĩ: đã có departmentId thì tải danh sách phòng của khoa đó
     if (widget.isEdit && _selectedDepartmentId != null) {
       await _loadRoomsForDepartment(
         _selectedDepartmentId!,
@@ -110,7 +109,6 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
       if (mounted) {
         setState(() {
           _departments = list;
-          // Nếu đang thêm mới hoặc departmentId chưa chọn và list không rỗng thì không bắt buộc gán cứng
         });
       }
     } catch (_) {
@@ -127,10 +125,6 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
     }
   }
 
-  /// Tải phòng theo khoa:
-  /// - Chỉ hiển thị phòng isActive trong dropdown.
-  /// - Khi sửa bác sĩ mà phòng hiện tại của họ không còn active: vẫn đưa phòng hiện tại vào danh sách
-  ///   để hiển thị đúng, tránh crash DropdownButton, và cho phép đổi sang phòng khác.
   Future<void> _loadRoomsForDepartment(
     int departmentId, {
     int? targetRoomId,
@@ -145,14 +139,11 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
         departmentId: departmentId,
       );
 
-      // Lọc các phòng isActive = true
       final activeRooms = allRooms.where((r) => r.isActive).toList();
 
-      // Kiểm tra khi sửa bác sĩ: nếu có phòng hiện tại
       if (targetRoomId != null) {
         final alreadyInActive = activeRooms.any((r) => r.id == targetRoomId);
         if (!alreadyInActive) {
-          // Tìm phòng trong toàn bộ danh sách phòng của khoa
           final existing = allRooms.where((r) => r.id == targetRoomId).firstOrNull;
           final fallbackRoom = existing ??
               Room(
@@ -162,7 +153,6 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
                 departmentId: departmentId,
                 isActive: false,
               );
-          // Thêm phòng hiện tại vào đầu danh sách để dropdown hiển thị hợp lệ
           activeRooms.insert(0, fallbackRoom);
         }
       }
@@ -170,7 +160,6 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
       if (mounted) {
         setState(() {
           _rooms = activeRooms;
-          // Chỉ set value cho dropdown nếu targetRoomId nằm trong danh sách
           if (targetRoomId != null &&
               activeRooms.any((r) => r.id == targetRoomId)) {
             _selectedRoomId = targetRoomId;

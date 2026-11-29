@@ -6,7 +6,6 @@ class RoomRepository {
 
   final ApiClient _apiClient;
 
-  /// Lấy danh sách phòng, có thể lọc theo chuyên khoa (departmentId)
   Future<List<Room>> getRooms({int? departmentId}) async {
     final query = departmentId != null ? {'departmentId': departmentId} : null;
     final res = await _apiClient.get('/api/rooms', queryParameters: query);
@@ -16,7 +15,6 @@ class RoomRepository {
     return [];
   }
 
-  /// Lấy chi tiết một phòng theo id
   Future<Room> getRoomById(int id) async {
     final res = await _apiClient.get('/api/rooms/$id');
     return Room.fromJson(res as Map<String, dynamic>);

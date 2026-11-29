@@ -186,7 +186,6 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Bấm Quên mật khẩu? trên LoginPage
         final forgotLink = find.byKey(
           const ValueKey('login-forgot-password-link'),
         );
@@ -197,14 +196,12 @@ void main() {
         expect(find.byType(ForgotPasswordPage), findsOneWidget);
         expect(find.text('Quên Mật Khẩu'), findsOneWidget);
 
-        // Bấm gửi khi chưa nhập email -> báo lỗi validate
         await tester.tap(
           find.byKey(const ValueKey('forgot-password-send-otp-btn')),
         );
         await tester.pumpAndSettle();
         expect(find.text('Vui lòng nhập địa chỉ email'), findsOneWidget);
 
-        // Nhập email hợp lệ và gửi OTP
         await tester.enterText(
           find.byKey(const ValueKey('forgot-password-email-field')),
           'tinh.admin@ytehiepphuoc.vn',
@@ -214,11 +211,9 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Sang bước 2: Đặt Lại Mật Khẩu
         expect(find.text('Đặt Lại Mật Khẩu'), findsOneWidget);
         expect(find.text('Mã OTP thử nghiệm: 654321'), findsOneWidget);
 
-        // Kiểm tra validate xác nhận mật khẩu không khớp
         await tester.enterText(
           find.byKey(const ValueKey('forgot-password-otp-field')),
           '654321',
@@ -237,7 +232,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Mật khẩu xác nhận không khớp'), findsOneWidget);
 
-        // Nhập khớp mật khẩu mới -> Đặt lại thành công & quay về LoginPage
         await tester.enterText(
           find.byKey(const ValueKey('forgot-password-confirm-password-field')),
           'MatKhauMoi123',

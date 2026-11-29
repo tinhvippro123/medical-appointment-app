@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../../helpers/session_helper.dart';
 import '../theme/app_theme.dart';
 
-/// Bảo vệ các màn hình quản trị (/admin/*) ở tầng giao diện.
-/// Luôn kiểm tra claim ADMIN từ JWT hợp lệ còn hạn thông qua SessionHepler.isAdmin().
 class AdminRouteGuard extends StatefulWidget {
   const AdminRouteGuard({
     super.key,

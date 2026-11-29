@@ -45,14 +45,14 @@ Map<String, dynamic> sampleBookingDoctorJson({
       [
         {
           'id': 11,
-          'dayOfWeek': 3, // Thứ 4 (25/11/2026)
+          'dayOfWeek': 3,
           'startTime': '08:00:00',
           'endTime': '11:30:00',
           'maxPatients': 20,
         },
         {
           'id': 12,
-          'dayOfWeek': 5, // Thứ 6 (27/11/2026)
+          'dayOfWeek': 5,
           'startTime': '13:30:00',
           'endTime': '16:00:00',
           'maxPatients': 20,
@@ -145,7 +145,7 @@ void main() {
 
   group('1. Pure Logic: Sinh slot theo giờ', () {
     test('1 ca làm việc có phần lẻ cuối (07:00-11:30) bỏ 11:00-11:30', () {
-      final monday = DateTime(2026, 11, 30); // Thứ 2 -> dayOfWeek = 1
+      final monday = DateTime(2026, 11, 30);
       final slots = generateHourlySlotsForDate(
         date: monday,
         now: DateTime(2026, 11, 25, 8, 0),
@@ -166,7 +166,7 @@ void main() {
     });
 
     test('Nhiều ca cùng ngày (chưa sắp xếp, có trùng) được gộp và sắp xếp theo giờ', () {
-      final wednesday = DateTime(2026, 12, 2); // Thứ 4 -> dayOfWeek = 3
+      final wednesday = DateTime(2026, 12, 2);
       final slots = generateHourlySlotsForDate(
         date: wednesday,
         now: DateTime(2026, 11, 25, 8, 0),
@@ -189,7 +189,6 @@ void main() {
             startTime: '07:00:00',
             endTime: '08:00:00',
           ),
-          // Khác thứ -> không đưa vào
           DoctorSchedule(
             id: 4,
             dayOfWeek: 5,
@@ -206,10 +205,10 @@ void main() {
     });
 
     test('Ngày hôm nay lọc bỏ các slot đã qua theo giờ Việt Nam (tham số now)', () {
-      final today = DateTime(2026, 11, 25); // Thứ 4
+      final today = DateTime(2026, 11, 25);
       final slots = generateHourlySlotsForDate(
         date: today,
-        now: DateTime(2026, 11, 25, 9, 0), // Đúng 09:00 -> 09:00-10:00 cũng đã bắt đầu/qua
+        now: DateTime(2026, 11, 25, 9, 0),
         schedules: const [
           DoctorSchedule(
             id: 1,
@@ -234,7 +233,6 @@ void main() {
 
     test('Tham số now dạng UTC được cộng +7 sang giờ Việt Nam chính xác', () {
       final today = DateTime(2026, 11, 25);
-      // 02:30 UTC == 09:30 UTC+7 -> lọc bỏ 07:00, 08:00, 09:00
       final slots = generateHourlySlotsForDate(
         date: today,
         now: DateTime.utc(2026, 11, 25, 2, 30),
@@ -271,7 +269,7 @@ void main() {
   });
 
   group('2. Pure Logic: selectableDayPredicate & tìm ngày hợp lệ đầu tiên', () {
-    final firstDate = DateTime(2026, 11, 25); // Thứ 4
+    final firstDate = DateTime(2026, 11, 25);
     final lastDate = DateTime(2027, 1, 24);
     const schedules = [
       DoctorSchedule(id: 1, dayOfWeek: 3, startTime: '08:00:00', endTime: '11:30:00'),
@@ -281,7 +279,7 @@ void main() {
     test('Cho phép chọn ngày khớp DayOfWeek (bao gồm Chủ nhật = 0) trong [firstDate, lastDate]', () {
       expect(
         isBookingDaySelectable(
-          day: DateTime(2026, 11, 25), // Thứ 4
+          day: DateTime(2026, 11, 25),
           schedules: schedules,
           firstDate: firstDate,
           lastDate: lastDate,
@@ -290,7 +288,7 @@ void main() {
       );
       expect(
         isBookingDaySelectable(
-          day: DateTime(2026, 11, 29), // Chủ nhật
+          day: DateTime(2026, 11, 29),
           schedules: schedules,
           firstDate: firstDate,
           lastDate: lastDate,
@@ -299,7 +297,7 @@ void main() {
       );
       expect(
         isBookingDaySelectable(
-          day: DateTime(2026, 11, 26), // Thứ 5 - không có lịch
+          day: DateTime(2026, 11, 26),
           schedules: schedules,
           firstDate: firstDate,
           lastDate: lastDate,
@@ -311,7 +309,7 @@ void main() {
     test('Chặn ngày quá khứ và ngày vượt quá lastDate', () {
       expect(
         isBookingDaySelectable(
-          day: DateTime(2026, 11, 18), // Thứ 4 tuần trước
+          day: DateTime(2026, 11, 18),
           schedules: schedules,
           firstDate: firstDate,
           lastDate: lastDate,
@@ -320,7 +318,7 @@ void main() {
       );
       expect(
         isBookingDaySelectable(
-          day: DateTime(2027, 1, 27), // Thứ 4 sau lastDate
+          day: DateTime(2027, 1, 27),
           schedules: schedules,
           firstDate: firstDate,
           lastDate: lastDate,
@@ -348,7 +346,7 @@ void main() {
           firstDate: firstDate,
           lastDate: lastDate,
         ),
-        DateTime(2026, 11, 29), // Nhảy sang Chủ nhật hợp lệ kế tiếp
+        DateTime(2026, 11, 29),
       );
     });
 
@@ -713,7 +711,6 @@ void main() {
         findsOneWidget,
       );
 
-      // Chọn 1 slot
       await tester.ensureVisible(find.text('09:00-10:00'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('09:00-10:00'));
@@ -775,7 +772,6 @@ void main() {
           return jsonResponse(sampleBookingDoctorJson());
         }
         if (request.url.path == '/api/doctors/1/day-offs') {
-          // 25/11/2026 là ngày nghỉ -> calendar tự chọn 27/11/2026 (Thứ 6)
           return jsonResponse([
             {
               'id': 1,
@@ -809,10 +805,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Tự nhảy sang Thứ 6 (27/11/2026) -> hiện slot chiều 13:30-14:30
       expect(find.text('13:30-14:30'), findsOneWidget);
 
-      // Bấm vào ngày nghỉ 25/11 không đổi được ngày
       final day25 = find.descendant(
         of: find.byType(CalendarDatePicker),
         matching: find.text('25'),
@@ -870,7 +864,6 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Nút disabled khi chưa chọn slot
         expect(
           tester
               .widget<FilledButton>(
@@ -880,12 +873,10 @@ void main() {
           isNull,
         );
 
-        // Hôm nay 25/11 lúc 08:30: ẩn 08:00-09:00, hiện 09:00-10:00 và 10:00-11:00
         expect(find.text('08:00-09:00'), findsNothing);
         expect(find.text('09:00-10:00'), findsOneWidget);
         expect(find.text('10:00-11:00'), findsOneWidget);
 
-        // Chọn ngày 27/11 (Thứ 6)
         final day27 = find.descendant(
           of: find.byType(CalendarDatePicker),
           matching: find.text('27'),
@@ -899,7 +890,6 @@ void main() {
         expect(find.text('14:30-15:30'), findsOneWidget);
         expect(find.text('15:30-16:00'), findsNothing);
 
-        // Chọn slot 13:30-14:30 -> highlight & bật nút
         final slotFinder = find.widgetWithText(ChoiceChip, '13:30-14:30');
         await tester.ensureVisible(slotFinder);
         await tester.pumpAndSettle();
@@ -916,7 +906,6 @@ void main() {
           isNotNull,
         );
 
-        // Đổi sang ngày 25/11 -> reset slot đã chọn & khóa nút lại
         final day25 = find.descendant(
           of: find.byType(CalendarDatePicker),
           matching: find.text('25'),
@@ -1093,7 +1082,7 @@ void main() {
 
     testWidgets('Chưa đăng nhập khi xác nhận -> SnackBar + chuyển sang LoginPage', (tester) async {
       configureScreenSize(tester);
-      SharedPreferences.setMockInitialValues({}); // Không có token
+      SharedPreferences.setMockInitialValues({});
 
       final mockClient = MockClient((request) async {
         if (request.url.path == '/api/doctors/1') {

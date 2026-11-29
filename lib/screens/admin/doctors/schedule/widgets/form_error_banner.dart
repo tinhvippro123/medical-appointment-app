@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Khung hiển thị thông báo lỗi trả về từ backend ngay trong biểu mẫu
 class FormErrorBanner extends StatelessWidget {
   const FormErrorBanner({
     super.key,

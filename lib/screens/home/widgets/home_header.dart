@@ -176,7 +176,6 @@ class _HeaderClipper extends CustomClipper<Path> {
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
 
-/// Biểu tượng minh họa bằng vector; có thể thay bằng logo chính thức.
 class _CommunityLogoPainter extends CustomPainter {
   const _CommunityLogoPainter();
   @override
@@ -231,7 +230,6 @@ class _CommunityLogoPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-/// Minh họa vector bằng Flutter; thay bằng ảnh trung tâm chính thức khi có.
 class HealthCenterPlaceholder extends StatelessWidget {
   const HealthCenterPlaceholder({super.key});
   @override

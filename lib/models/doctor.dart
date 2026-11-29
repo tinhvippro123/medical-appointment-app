@@ -1,4 +1,3 @@
-/// Model đại diện cho thông tin Bác sĩ từ backend
 class Doctor {
   final int id;
   final String fullName;
@@ -40,7 +39,6 @@ class Doctor {
     this.schedules = const [],
   });
 
-  /// Chuỗi hiển thị thông tin phòng khám
   String get roomDisplay {
     if (roomNumber != null && roomNumber!.isNotEmpty) {
       if (floor != null && floor! > 0) {
@@ -51,7 +49,6 @@ class Doctor {
     return 'Chưa gán phòng';
   }
 
-  /// Chuỗi hiển thị chi tiết phòng khám: "Phòng {RoomNumber}, Tầng {Floor}" hoặc "Chưa cập nhật"
   String get roomDetailDisplay {
     if (roomNumber != null && roomNumber!.trim().isNotEmpty) {
       if (floor != null) {
@@ -62,11 +59,9 @@ class Doctor {
     return 'Chưa cập nhật';
   }
 
-  /// Danh sách lịch làm việc đã gom và sắp xếp từ Thứ 2 đến Chủ nhật
   List<GroupedDoctorSchedule> get groupedSchedules =>
       GroupedDoctorSchedule.groupAndSort(schedules);
 
-  /// Định dạng phí khám dạng tiền tệ VNĐ (ví dụ: 150.000 đ)
   String get feeFormatted {
     final feeInt = consultationFee.toInt();
     final s = feeInt.toString();
@@ -110,11 +105,10 @@ class Doctor {
   );
 }
 
-/// Model đại diện cho một khung lịch làm việc của Bác sĩ
 class DoctorSchedule {
   final int id;
   final int doctorId;
-  final int dayOfWeek; // 0=Chủ nhật, 1=Thứ 2, ..., 6=Thứ 7
+  final int dayOfWeek;
   final String startTime;
   final String endTime;
   final int maxPatients;
@@ -128,7 +122,6 @@ class DoctorSchedule {
     this.maxPatients = 0,
   });
 
-  /// Ánh xạ thứ trong tuần từ quy ước backend (0=Chủ nhật, 1=Thứ 2..6=Thứ 7)
   static String dayOfWeekLabel(int dayOfWeek) {
     switch (dayOfWeek) {
       case 1:
@@ -151,10 +144,8 @@ class DoctorSchedule {
     }
   }
 
-  /// Tên thứ trong tuần hiển thị bằng tiếng Việt
   String get dayName => dayOfWeekLabel(dayOfWeek);
 
-  /// Cắt giây giờ từ "HH:mm:ss" hoặc "HH:mm" thành "HH:mm"
   static String formatTime(String time) {
     final trimmed = time.trim();
     if (trimmed.isEmpty) return '';
@@ -167,7 +158,6 @@ class DoctorSchedule {
     return trimmed;
   }
 
-  /// Chuẩn hóa chuỗi giờ sang định dạng TimeSpan backend "HH:mm:ss"
   static String formatApiTime(String time) {
     final trimmed = time.trim();
     if (trimmed.isEmpty) return '';
@@ -184,7 +174,6 @@ class DoctorSchedule {
   String get startTimeFormatted => formatTime(startTime);
   String get endTimeFormatted => formatTime(endTime);
 
-  /// Chuỗi hiển thị khung giờ "HH:mm-HH:mm"
   String get timeRangeDisplay {
     final start = startTimeFormatted;
     final end = endTimeFormatted;
@@ -212,7 +201,6 @@ class DoctorSchedule {
     'maxPatients': maxPatients,
   };
 
-  /// Body JSON gửi lên API tạo/cập nhật lịch làm việc
   Map<String, dynamic> toRequestJson() => {
     'dayOfWeek': dayOfWeek,
     'startTime': formatApiTime(startTime),
@@ -221,7 +209,6 @@ class DoctorSchedule {
   };
 }
 
-/// Dữ liệu đầu vào cho Form tạo mới hoặc cập nhật khung lịch làm việc
 class DoctorScheduleFormInput {
   final int dayOfWeek;
   final String startTime;
@@ -243,7 +230,6 @@ class DoctorScheduleFormInput {
   };
 }
 
-/// Nhóm các khung giờ làm việc theo từng thứ trong tuần, sắp xếp từ Thứ 2 đến Chủ nhật
 class GroupedDoctorSchedule {
   final int dayOfWeek;
   final String dayName;
@@ -255,7 +241,6 @@ class GroupedDoctorSchedule {
     required this.slots,
   });
 
-  /// Danh sách khung giờ gom lại, ví dụ: "07:00-11:30, 13:30-17:00"
   String get timeSlotsDisplay {
     return slots
         .map((s) => s.timeRangeDisplay)
@@ -263,28 +248,23 @@ class GroupedDoctorSchedule {
         .join(', ');
   }
 
-  /// Chuỗi gom đầy đủ: "Thứ 2: 07:00-11:30, 13:30-17:00"
   String get fullDisplay => '$dayName: $timeSlotsDisplay';
 
-  /// Gom danh sách lịch làm việc theo thứ và sắp xếp từ Thứ 2 đến Chủ nhật
   static List<GroupedDoctorSchedule> groupAndSort(List<DoctorSchedule> schedules) {
     if (schedules.isEmpty) return const [];
 
-    // Gom theo dayOfWeek (chuẩn hóa 7 thành 0 nếu có)
     final map = <int, List<DoctorSchedule>>{};
     for (final s in schedules) {
       final normalizedDay = (s.dayOfWeek == 7) ? 0 : s.dayOfWeek;
       map.putIfAbsent(normalizedDay, () => []).add(s);
     }
 
-    // Sắp xếp các slot trong mỗi ngày theo startTime chuẩn hóa HH:mm
     for (final list in map.values) {
       list.sort(
         (a, b) => a.startTimeFormatted.compareTo(b.startTimeFormatted),
       );
     }
 
-    // Sắp xếp các thứ từ Thứ 2 (1) -> Thứ 7 (6) -> Chủ nhật (0/7 coi như 7)
     final sortedDays = map.keys.toList()
       ..sort((a, b) {
         final orderA = (a == 0) ? 7 : a;
@@ -304,7 +284,6 @@ class GroupedDoctorSchedule {
   }
 }
 
-/// Dữ liệu đầu vào cho Form tạo mới hoặc cập nhật bác sĩ
 class DoctorFormInput {
   final String fullName;
   final String? qualification;
@@ -328,7 +307,6 @@ class DoctorFormInput {
     required this.consultationFee,
   });
 
-  /// Chuyển đổi thành `Map<String, String>` cho multipart fields
   Map<String, String> toFields() {
     final map = <String, String>{
       'FullName': fullName.trim(),

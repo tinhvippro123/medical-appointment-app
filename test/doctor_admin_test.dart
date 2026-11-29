@@ -132,13 +132,11 @@ void main() {
       );
       final repo = DoctorRepository(apiClient: apiClient);
 
-      // 1. GET danh sách
       final paged = await repo.getDoctors(page: 1, pageSize: 10);
       expect(paged.items.length, 2);
       expect(requests.last.method, 'GET');
       expect(requests.last.headers['Authorization'], 'Bearer admin_token');
 
-      // 2. POST tạo mới
       const input = DoctorFormInput(
         fullName: 'BS Mới',
         departmentId: 1,
@@ -161,7 +159,6 @@ void main() {
       expect(requests.last.body, contains(avatarUrl));
       expect(requests.last.body, isNot(contains('filename=')));
 
-      // 3. DELETE xóa
       await repo.deleteDoctor(1);
       expect(requests.last.method, 'DELETE');
     });
@@ -215,22 +212,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Kiểm tra tên bác sĩ và bằng cấp hiển thị
       expect(find.text('BS Nguyễn Văn An'), findsOneWidget);
       expect(find.text('ThS'), findsOneWidget);
       expect(find.text('200.000 đ'), findsOneWidget);
 
-      // Bấm nút xóa bác sĩ
       final deleteBtn = find.byKey(const ValueKey('delete-doctor-1'));
       expect(deleteBtn, findsOneWidget);
       await tester.tap(deleteBtn);
       await tester.pumpAndSettle();
 
-      // Dialog xác nhận xuất hiện
       expect(find.text('Xác nhận xóa'), findsOneWidget);
       expect(find.text('Hủy'), findsOneWidget);
 
-      // Bấm Xóa trong dialog
       await tester.tap(find.widgetWithText(FilledButton, 'Xóa'));
       await tester.pumpAndSettle();
 
@@ -240,13 +233,11 @@ void main() {
     testWidgets('DoctorFormPage prefill đúng thông tin và xử lý phòng không active an toàn', (
       tester,
     ) async {
-      // Mock Departments
       final mockDepts = [
         {'id': 1, 'name': 'Khoa Nội'},
         {'id': 2, 'name': 'Khoa Ngoại'},
       ];
 
-      // Mock Rooms: chỉ có phòng 202 là active, phòng 101 của bác sĩ đang inactive
       final mockRooms = [
         {
           'id': 20,
@@ -284,7 +275,6 @@ void main() {
       final deptRepo = DepartmentRepository(client: mockClient, baseUrl: 'http://test.api');
       final roomRepo = RoomRepository(apiClient: apiClient);
 
-      // Bác sĩ có phòng 101 (id: 10), nhưng phòng này đã inactive
       final existingDoctor = Doctor.fromJson(
         sampleDoctorJson(
           id: 1,
@@ -308,10 +298,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Kiểm tra họ tên được prefill
       expect(find.text('BS Lê Văn C'), findsOneWidget);
 
-      // Kiểm tra dropdown phòng không bị crash và hiển thị phòng 101 với tag không hoạt động
       expect(find.textContaining('Phòng 101'), findsOneWidget);
     });
   });

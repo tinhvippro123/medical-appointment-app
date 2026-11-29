@@ -14,7 +14,6 @@ import 'widgets/booking_doctor_summary.dart';
 import 'widgets/booking_patient_profile_section.dart';
 import 'widgets/booking_slot_grid.dart';
 
-/// Màn hình Chọn ngày giờ đặt khám cho bệnh nhân.
 class BookingPage extends StatefulWidget {
   const BookingPage({
     super.key,
@@ -291,7 +290,6 @@ class _BookingPageState extends State<BookingPage> {
       return false;
     }
     if (_requiresLogin) {
-      // Cho phép bấm để kiểm tra token và chuyển sang đăng nhập theo luồng chuẩn
       return true;
     }
     return !_isLoadingProfiles &&

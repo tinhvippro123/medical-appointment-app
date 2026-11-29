@@ -153,10 +153,7 @@ class _UserAdminPageState extends State<UserAdminPage> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('$e'),
-          backgroundColor: const Color(0xffef4444),
-        ),
+        SnackBar(content: Text('$e'), backgroundColor: const Color(0xffef4444)),
       );
     } finally {
       if (mounted) {
@@ -214,10 +211,7 @@ class _UserAdminPageState extends State<UserAdminPage> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('$e'),
-          backgroundColor: const Color(0xffef4444),
-        ),
+        SnackBar(content: Text('$e'), backgroundColor: const Color(0xffef4444)),
       );
     } finally {
       if (mounted) {
@@ -520,17 +514,14 @@ class _UserAdminPageState extends State<UserAdminPage> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      () {
-                        final phoneLabel = isSocialPlaceholderPhone(user.phone)
-                            ? socialProviderLabel(user.phone)
-                            : user.phone;
-                        return user.email?.isNotEmpty == true
-                            ? '$phoneLabel • ${user.email}'
-                            : phoneLabel;
-                      }(),
-                      style: const TextStyle(color: AppColors.muted),
-                    ),
+                    Text(() {
+                      final phoneLabel = isSocialPlaceholderPhone(user.phone)
+                          ? socialProviderLabel(user.phone)
+                          : user.phone;
+                      return user.email?.isNotEmpty == true
+                          ? '$phoneLabel • ${user.email}'
+                          : phoneLabel;
+                    }(), style: const TextStyle(color: AppColors.muted)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,

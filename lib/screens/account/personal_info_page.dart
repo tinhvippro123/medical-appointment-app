@@ -113,7 +113,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
         }
       });
     } catch (_) {
-      // Nếu mạng chậm vẫn cho phép sửa từ dữ liệu phiên hiện tại
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -332,7 +331,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                   child: ListView(
                     padding: const EdgeInsets.only(bottom: 24),
                     children: [
-                      // Khối tóm tắt Avatar + SĐT phía trên
                       Container(
                         padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
                         decoration: const BoxDecoration(
@@ -414,7 +412,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                       ),
                       const SizedBox(height: 16),
 
-                      // Khối Form Thông tin tài khoản
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Container(
@@ -475,7 +472,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                               ),
                               const SizedBox(height: 16),
 
-                              // Họ và tên lót
                               _fieldLabel('Họ và tên lót'),
                               TextFormField(
                                 key: const ValueKey(
@@ -489,7 +485,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                               ),
                               const SizedBox(height: 16),
 
-                              // Tên
                               _fieldLabel('Tên'),
                               TextFormField(
                                 key: const ValueKey(
@@ -507,7 +502,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                               ),
                               const SizedBox(height: 16),
 
-                              // Ngày sinh & Giới tính (cùng hàng)
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -596,7 +590,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                               ),
                               const SizedBox(height: 16),
 
-                              // Email
                               _fieldLabel('Email'),
                               TextFormField(
                                 key: const ValueKey(

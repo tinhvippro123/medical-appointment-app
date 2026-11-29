@@ -217,7 +217,7 @@ void main() {
           home: DoctorSearchPage(repository: repo),
         ),
       );
-      await tester.pump(); // frame đầu tiên khi loading
+      await tester.pump();
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
@@ -283,13 +283,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Kiểm tra card hiển thị thông tin
       expect(find.text('ThS.BS Nguyễn Văn Minh'), findsOneWidget);
       expect(find.text('Khoa Ngoại'), findsOneWidget);
       expect(find.text('180.000 đ'), findsOneWidget);
       expect(find.text('12 năm kinh nghiệm'), findsOneWidget);
 
-      // Bấm vào card
       await tester.tap(find.byType(DoctorSearchCard));
       await tester.pumpAndSettle();
 
@@ -351,10 +349,8 @@ void main() {
       await tester.tap(find.text('Đi tới tìm kiếm'));
       await tester.pumpAndSettle();
 
-      // Kiểm tra TextField hiển thị đúng từ khóa ban đầu
       expect(find.widgetWithText(TextField, 'Lan'), findsOneWidget);
 
-      // Đã gọi API ngay lập tức mà không cần chờ debounce 500ms
       expect(requestedKeywords.length, 1);
       expect(requestedKeywords.first, 'Lan');
       expect(find.text('ThS BS Lan'), findsOneWidget);
@@ -379,15 +375,12 @@ void main() {
         ),
       );
 
-      // Mở thanh tìm kiếm trên trang chủ
       await tester.tap(find.byTooltip('Tìm kiếm chức năng'));
       await tester.pumpAndSettle();
 
-      // Gõ từ khóa tìm kiếm
       await tester.enterText(find.byType(TextField), 'Bác sĩ A');
       await tester.pump();
 
-      // Bấm icon kính lúp trên thanh search
       await tester.tap(find.byTooltip('Tìm kiếm bác sĩ'));
       await tester.pumpAndSettle();
 
@@ -466,11 +459,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Hiển thị thông báo lỗi từ server và nút thử lại
       expect(find.text('Máy chủ đang bận, vui lòng thử lại sau'), findsOneWidget);
       expect(find.text('Thử lại'), findsOneWidget);
 
-      // Bấm nút thử lại
       await tester.tap(find.text('Thử lại'));
       await tester.pumpAndSettle();
 
@@ -490,22 +481,18 @@ void main() {
         });
       }
 
-      // Người dùng gõ 'N'
       onSearchChanged('N');
       await tester.pump(const Duration(milliseconds: 200));
       expect(callCount, 0);
 
-      // Người dùng gõ tiếp 'Ng'
       onSearchChanged('Ng');
       await tester.pump(const Duration(milliseconds: 200));
       expect(callCount, 0);
 
-      // Người dùng gõ tiếp 'Nguyễn'
       onSearchChanged('Nguyễn');
       await tester.pump(const Duration(milliseconds: 490));
       expect(callCount, 0);
 
-      // Đủ 500ms sau lần gõ cuối cùng
       await tester.pump(const Duration(milliseconds: 20));
       expect(callCount, 1);
 
@@ -549,24 +536,19 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(requestedKeywords.length, 1); // Lần gọi ban đầu
-
-      // Nhập chữ 'A'
-      await tester.enterText(find.byType(TextField), 'A');
-      await tester.pump(const Duration(milliseconds: 200));
-      // Chưa đủ 500ms debounce nên chưa gọi API lần 2
       expect(requestedKeywords.length, 1);
 
-      // Nhập tiếp chữ 'An' trước khi hết 500ms
+      await tester.enterText(find.byType(TextField), 'A');
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(requestedKeywords.length, 1);
+
       await tester.enterText(find.byType(TextField), 'An');
       await tester.pump(const Duration(milliseconds: 200));
       expect(requestedKeywords.length, 1);
 
-      // Chờ thêm 350ms (tổng hơn 500ms tính từ lần gõ 'An')
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
 
-      // Đã gọi API với từ khóa 'An'
       expect(requestedKeywords.length, 2);
       expect(requestedKeywords.last, 'An');
       expect(find.text('BS An'), findsOneWidget);

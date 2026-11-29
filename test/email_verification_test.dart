@@ -174,7 +174,6 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Từ LoginPage chuyển sang RegisterPage (truyền repo trực tiếp bằng test route)
         await tester.pumpWidget(
           MaterialApp(
             theme: AppTheme.light,
@@ -201,7 +200,6 @@ void main() {
 
         expect(find.byType(RegisterPage), findsOneWidget);
 
-        // Nhập đầy đủ Họ tên, Email, SĐT, Mật khẩu, Xác nhận
         await tester.enterText(
           find.widgetWithText(TextFormField, 'Họ và tên bệnh nhân'),
           'Nguyễn Minh Thư',
@@ -226,19 +224,16 @@ void main() {
         await tester.tap(find.text('ĐĂNG KÝ NGAY'));
         await tester.pumpAndSettle();
 
-        // Tự động chuyển sang VerifyEmailPage
         expect(find.byType(VerifyEmailPage), findsOneWidget);
         expect(find.text('Xác Thực Email'), findsOneWidget);
         expect(find.text('Mã OTP thử nghiệm: 246810'), findsOneWidget);
 
-        // Thử bấm gửi lại OTP -> cập nhật mã mới 135790
         await tester.tap(
           find.byKey(const ValueKey('verify-email-resend-btn')),
         );
         await tester.pumpAndSettle();
         expect(find.text('Mã OTP thử nghiệm: 135790'), findsOneWidget);
 
-        // Nhập đúng mã OTP -> kích hoạt thành công và tự pop hết về màn gốc
         await tester.enterText(
           find.byKey(const ValueKey('verify-email-otp-field')),
           '135790',

@@ -215,7 +215,6 @@ void main() {
       expect(find.text('Mặc định'), findsNWidgets(2));
       expect(find.text('2 người dùng'), findsOneWidget);
 
-      // Xoa vai tro mac dinh ADMIN bi khoa nut
       final adminDelete = tester.widget<IconButton>(
         find
             .byWidgetPredicate(
@@ -227,7 +226,6 @@ void main() {
       );
       expect(adminDelete.onPressed, isNull);
 
-      // Thu xoa vai tro STAFF -> hien loi ROLE_IN_USE tu backend
       await tester.tap(find.byTooltip('Xóa Nhân viên'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Xóa'));
@@ -237,7 +235,6 @@ void main() {
         findsOneWidget,
       );
 
-      // Mo dialog them vai tro moi
       await tester.tap(find.text('Thêm vai trò'));
       await tester.pumpAndSettle();
       await tester.enterText(
@@ -349,11 +346,9 @@ void main() {
       expect(find.text('Bạn'), findsOneWidget);
       expect(find.text('Bệnh Nhân An'), findsOneWidget);
 
-      // Nut khoa tai khoan ban than phai bi vo hieu hoa
       final selfSwitch = tester.widget<Switch>(find.byType(Switch).first);
       expect(selfSwitch.onChanged, isNull);
 
-      // Toggle trang thai nguoi dung thu 2
       await tester.tap(find.byType(Switch).last);
       await tester.pumpAndSettle();
       expect(

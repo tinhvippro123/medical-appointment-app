@@ -11,7 +11,6 @@ import '../../booking/booking_page.dart';
 import '../detail/doctor_detail_page.dart';
 import 'widgets/doctor_search_card.dart';
 
-/// Màn hình tìm kiếm bác sĩ theo tên dành cho bệnh nhân
 class DoctorSearchPage extends StatefulWidget {
   const DoctorSearchPage({
     super.key,
@@ -74,8 +73,6 @@ class _DoctorSearchPageState extends State<DoctorSearchPage> {
         _searchController.text = routeArg;
       }
 
-      // Bắt đầu tìm kiếm với từ khóa ban đầu (hoặc rỗng theo hành vi backend: trả về tất cả bác sĩ đang hoạt động)
-      // Tìm ngay lập tức, không chờ debounce lần đầu
       _performSearch(isNewKeyword: true);
     }
   }
@@ -101,7 +98,7 @@ class _DoctorSearchPageState extends State<DoctorSearchPage> {
   }
 
   void _onSearchChanged(String text) {
-    setState(() {}); // cập nhật hiển thị nút xóa text
+    setState(() {});
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 500), () {
       _performSearch(isNewKeyword: true);
@@ -123,7 +120,6 @@ class _DoctorSearchPageState extends State<DoctorSearchPage> {
             (_debounceTimer?.isActive ?? false))) {
       return;
     }
-    // Tăng mã yêu cầu để bỏ qua các kết quả của request cũ
     final requestId = ++_currentRequestId;
 
     if (isNewKeyword) {
@@ -162,7 +158,6 @@ class _DoctorSearchPageState extends State<DoctorSearchPage> {
               pageSize: _pageSize,
             ));
 
-      // Nếu người dùng đã gõ từ khóa khác (mã yêu cầu đã thay đổi) hoặc widget đã unmount, bỏ qua kết quả cũ
       if (!mounted || requestId != _currentRequestId) return;
 
       setState(() {

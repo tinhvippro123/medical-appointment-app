@@ -397,7 +397,6 @@ class _AccountPageState extends State<AccountPage> {
             ],
           ),
 
-          // Thông báo nổi phía trên (giống ảnh 10 UMC Care)
           if (_successBannerMessage != null)
             SafeArea(
               child: Align(

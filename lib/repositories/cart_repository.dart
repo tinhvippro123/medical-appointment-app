@@ -170,7 +170,6 @@ class CartRepository {
     await request('DELETE', '/api/cart/clear');
   }
 
-  /// Thêm lịch hẹn vào giỏ hàng (POST /api/cart), sử dụng ApiClient để giữ errorCode.
   Future<CartItem?> addItem({
     required int doctorId,
     required int patientProfileId,

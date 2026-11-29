@@ -131,7 +131,6 @@ class _RegisterPageState extends State<RegisterPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Nút quay lại Login
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
@@ -181,7 +180,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 20),
 
-                // Họ và tên
                 TextFormField(
                   controller: _nameController,
                   decoration: InputDecoration(
@@ -213,7 +211,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 16),
 
-                // Địa chỉ Email
                 TextFormField(
                   key: const ValueKey('register-email-field'),
                   controller: _emailController,
@@ -247,7 +244,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 16),
 
-                // Số điện thoại
                 TextFormField(
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
@@ -280,7 +276,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 16),
 
-                // Mật khẩu
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
@@ -322,7 +317,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 16),
 
-                // Xác nhận Mật khẩu
                 TextFormField(
                   controller: _confirmPasswordController,
                   obscureText: _obscureConfirmPassword,
@@ -371,7 +365,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 26),
 
-                // Nút Đăng Ký
                 Container(
                   height: 50,
                   decoration: BoxDecoration(
@@ -408,7 +401,6 @@ class _RegisterPageState extends State<RegisterPage> {
                 ),
                 const SizedBox(height: 20),
 
-                // Quay lại Đăng nhập
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

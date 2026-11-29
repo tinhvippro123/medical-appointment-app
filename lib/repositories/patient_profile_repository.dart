@@ -1,7 +1,6 @@
 import '../core/network/api_client.dart';
 import '../models/patient_profile.dart';
 
-/// Repository quản lý hồ sơ bệnh nhân của người dùng hiện tại.
 class PatientProfileRepository {
   PatientProfileRepository({ApiClient? apiClient})
     : _apiClient = apiClient ?? ApiClient();
@@ -11,7 +10,6 @@ class PatientProfileRepository {
 
   ApiClient get apiClient => _apiClient;
 
-  /// Lấy danh sách hồ sơ bệnh nhân của tài khoản đang đăng nhập (GET /api/patient-profiles)
   Future<List<PatientProfile>> getProfiles() async {
     final res = await _apiClient.get(_path);
     if (res is List) {

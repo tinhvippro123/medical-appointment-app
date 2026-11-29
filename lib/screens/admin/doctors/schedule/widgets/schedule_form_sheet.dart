@@ -5,13 +5,11 @@ import 'package:medical_appointment_app/repositories/doctor_schedule_repository.
 import 'package:medical_appointment_app/screens/admin/doctors/schedule/doctor_schedule_logic.dart';
 import 'package:medical_appointment_app/screens/admin/doctors/schedule/widgets/form_error_banner.dart';
 
-/// Hàm chọn giờ tùy chỉnh (mặc định dùng `showTimePicker`, có thể override khi test)
 typedef ScheduleTimePicker = Future<TimeOfDay?> Function(
   BuildContext context,
   TimeOfDay initialTime,
 );
 
-/// Bottom sheet biểu mẫu thêm hoặc sửa khung lịch làm việc của bác sĩ
 class ScheduleFormSheet extends StatefulWidget {
   const ScheduleFormSheet({
     super.key,

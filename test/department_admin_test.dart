@@ -113,4 +113,3 @@ void main() {
     expect(jsonDecode(requests.last.body)['consultationFee'], 200000);
   });
 }
-

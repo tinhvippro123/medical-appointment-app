@@ -8,7 +8,6 @@ import 'package:medical_appointment_app/screens/admin/doctors/schedule/doctor_sc
 import 'package:medical_appointment_app/screens/admin/doctors/schedule/widgets/day_off_form_sheet.dart';
 import 'package:medical_appointment_app/screens/admin/doctors/schedule/widgets/schedule_form_sheet.dart';
 
-/// Tham số truyền qua route '/admin/doctors/schedules'
 class DoctorScheduleRouteArgs {
   final int doctorId;
   final String? doctorName;
@@ -19,7 +18,6 @@ class DoctorScheduleRouteArgs {
   });
 }
 
-/// Màn hình Admin quản lý Lịch làm việc và Ngày nghỉ phép của một bác sĩ
 class DoctorSchedulePage extends StatefulWidget {
   const DoctorSchedulePage({
     super.key,
@@ -564,7 +562,6 @@ class _DoctorSchedulePageState extends State<DoctorSchedulePage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header ngày: "Thứ 2: 07:00-11:30, 13:30-17:00"
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -606,7 +603,6 @@ class _DoctorSchedulePageState extends State<DoctorSchedulePage>
                   const Divider(height: 1, color: Color(0xfff1f5f9)),
                   const SizedBox(height: 8),
 
-                  // Từng khung giờ trong ngày (bấm để sửa, swipe hoặc bấm nút để xóa)
                   for (var i = 0; i < group.slots.length; i++) ...[
                     if (i > 0) const SizedBox(height: 8),
                     _buildScheduleSlotRow(group.slots[i]),

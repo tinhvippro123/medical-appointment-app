@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Ảnh minh họa khuôn viên y tế, không phải ảnh cơ sở Hiệp Phước thực tế.
 class HeroBanner extends StatelessWidget {
   const HeroBanner({super.key});
   @override

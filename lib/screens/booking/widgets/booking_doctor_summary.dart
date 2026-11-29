@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../models/doctor.dart';
 
-/// Thẻ tóm tắt thông tin bác sĩ ở đầu màn hình chọn ngày giờ khám
 class BookingDoctorSummary extends StatelessWidget {
   const BookingDoctorSummary({
     super.key,

@@ -68,7 +68,6 @@ class _CheckoutPageState extends State<CheckoutPage> {
           try {
             await _repository.discardUnpaid(order.id);
           } catch (_) {
-            // Best-effort dọn đơn tạm chưa thanh toán
           }
           if (!mounted) return;
           ScaffoldMessenger.of(context)

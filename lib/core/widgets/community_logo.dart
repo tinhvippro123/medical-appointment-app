@@ -9,7 +9,6 @@ class CommunityLogoPainter extends CustomPainter {
     canvas.scale(size.width / 48, size.height / 48);
     final paint = Paint()..isAntiAlias = true;
 
-    // Chữ thập đỏ y tế
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         const Rect.fromLTWH(21, 5, 7, 22),
@@ -25,7 +24,6 @@ class CommunityLogoPainter extends CustomPainter {
       paint,
     );
 
-    // Bàn tay nâng đỡ xanh dương bên trái
     final left = Path()
       ..moveTo(4, 21)
       ..cubicTo(2, 33, 11, 43, 23, 44)
@@ -35,7 +33,6 @@ class CommunityLogoPainter extends CustomPainter {
       ..close();
     canvas.drawPath(left, paint..color = const Color(0xff1474c7));
 
-    // Bàn tay nâng đỡ xanh dương bên phải
     final right = Path()
       ..moveTo(44, 21)
       ..cubicTo(46, 33, 37, 43, 25, 44)
@@ -45,7 +42,6 @@ class CommunityLogoPainter extends CustomPainter {
       ..close();
     canvas.drawPath(right, paint..color = const Color(0xff1474c7));
 
-    // Họa tiết cánh lá xanh ngọc
     canvas.drawOval(
       const Rect.fromLTWH(12, 27, 9, 6),
       paint..color = const Color(0xff20b69b),

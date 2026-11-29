@@ -1,4 +1,3 @@
-/// Model đại diện cho Hồ sơ bệnh nhân dùng khi đặt lịch khám
 class PatientProfile {
   final int id;
   final String fullName;
@@ -26,7 +25,6 @@ class PatientProfile {
     this.address,
   });
 
-  /// Nhãn hiển thị gọn trong dropdown: "Nguyễn Văn A (Bản thân)"
   String get displayLabel {
     final name = fullName.trim();
     final rel = relationship.trim();
@@ -35,7 +33,6 @@ class PatientProfile {
     return '$name ($rel)';
   }
 
-  /// Nhãn hiển thị dùng ở danh sách chọn hồ sơ đặt khám
   String get label => '$fullName — $relationship';
 
   factory PatientProfile.fromJson(Map<String, dynamic> json) => PatientProfile(

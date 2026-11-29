@@ -133,7 +133,6 @@ class HealthPromotionBanner extends StatelessWidget {
   );
 }
 
-/// Placeholder minh họa bác sĩ, không phải ảnh bác sĩ thực tế.
 class DoctorIllustrationPlaceholder extends StatelessWidget {
   const DoctorIllustrationPlaceholder({super.key});
   @override

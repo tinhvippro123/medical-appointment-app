@@ -11,7 +11,6 @@ import '../../booking/booking_logic.dart';
 import '../../booking/booking_page.dart';
 import 'widgets/related_doctor_card.dart';
 
-/// Màn hình Chi tiết bác sĩ + Bác sĩ liên quan
 class DoctorDetailPage extends StatefulWidget {
   const DoctorDetailPage({
     super.key,
@@ -120,7 +119,6 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
         _isLoading = false;
       });
 
-      // Tải tiếp danh sách bác sĩ liên quan cùng khoa
       _loadRelatedDoctors(requestId);
       _loadDayOffs(requestId);
     } on ApiException catch (e) {
@@ -668,7 +666,6 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
   );
 
   Widget _buildRelatedSection() {
-    // Ẩn hoàn toàn section nếu danh sách rỗng và không có lỗi, không đang tải
     if (_relatedDoctors.isEmpty &&
         !_isLoadingRelated &&
         _relatedErrorMessage == null) {

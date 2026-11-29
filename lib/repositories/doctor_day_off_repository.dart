@@ -1,7 +1,6 @@
 import 'package:medical_appointment_app/core/network/api_client.dart';
 import 'package:medical_appointment_app/models/doctor_day_off.dart';
 
-/// Repository quản lý ngày nghỉ của bác sĩ (/api/doctors/{doctorId}/day-offs)
 class DoctorDayOffRepository {
   DoctorDayOffRepository({ApiClient? apiClient})
     : _apiClient = apiClient ?? ApiClient();
@@ -10,7 +9,6 @@ class DoctorDayOffRepository {
 
   ApiClient get apiClient => _apiClient;
 
-  /// Lấy danh sách ngày nghỉ của bác sĩ (GET /api/doctors/{doctorId}/day-offs)
   Future<List<DoctorDayOff>> getDayOffs(
     int doctorId, {
     DateTime? from,
@@ -37,7 +35,6 @@ class DoctorDayOffRepository {
     return const [];
   }
 
-  /// Thêm ngày nghỉ mới cho bác sĩ (POST /api/doctors/{doctorId}/day-offs)
   Future<DoctorDayOff> createDayOff(
     int doctorId,
     DoctorDayOffFormInput input,
@@ -49,7 +46,6 @@ class DoctorDayOffRepository {
     return DoctorDayOff.fromJson(Map<String, dynamic>.from(res as Map));
   }
 
-  /// Xóa ngày nghỉ của bác sĩ (DELETE /api/doctors/{doctorId}/day-offs/{dayOffId})
   Future<void> deleteDayOff(int doctorId, int dayOffId) async {
     await _apiClient.delete('/api/doctors/$doctorId/day-offs/$dayOffId');
   }

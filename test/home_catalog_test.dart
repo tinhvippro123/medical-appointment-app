@@ -136,7 +136,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Hiện mục Chuyên khoa khám & Đội ngũ bác sĩ mới
       final deptCard = find.byKey(const ValueKey('home-department-card-1'));
       await tester.ensureVisible(deptCard);
       expect(find.text('Chuyên khoa khám'), findsOneWidget);
@@ -148,7 +147,6 @@ void main() {
       expect(find.text('BS.CKI Nguyễn Văn Mới 1'), findsOneWidget);
       expect(find.text('Hiển thị 1 / 2 bác sĩ'), findsOneWidget);
 
-      // 2. Bấm Xem thêm bác sĩ -> tải trang 2
       final loadMore = find.byKey(const ValueKey('home-doctors-load-more-btn'));
       await tester.ensureVisible(loadMore);
       await tester.tap(loadMore);
@@ -158,14 +156,12 @@ void main() {
       expect(find.text('Hiển thị 2 / 2 bác sĩ'), findsOneWidget);
       expect(loadMore, findsNothing);
 
-      // 3. Bấm bác sĩ -> mở chi tiết bác sĩ
       final doctor2 = find.byKey(const ValueKey('home-doctor-card-12'));
       await tester.ensureVisible(doctor2);
       await tester.tap(doctor2);
       await tester.pumpAndSettle();
       expect(tappedDoctorId, 12);
 
-      // Quay lại bấm chuyên khoa -> mở danh sách bác sĩ theo khoa
       await tester.pageBack();
       await tester.pumpAndSettle();
       await tester.ensureVisible(deptCard);

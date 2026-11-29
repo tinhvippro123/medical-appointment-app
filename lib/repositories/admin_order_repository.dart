@@ -3,7 +3,6 @@ import 'package:medical_appointment_app/core/network/api_exception.dart';
 import 'package:medical_appointment_app/models/order.dart';
 import 'package:medical_appointment_app/models/paged_result.dart';
 
-/// Repository quản lý đơn đặt lịch dành cho Quản trị viên (ADMIN)
 class AdminOrderRepository {
   AdminOrderRepository({ApiClient? apiClient})
     : _apiClient = apiClient ?? ApiClient();
@@ -19,8 +18,6 @@ class AdminOrderRepository {
     return '$y-$m-$d';
   }
 
-  /// Lấy danh sách tất cả đơn đặt lịch có phân trang, tìm kiếm và lọc theo trạng thái / khoảng ngày
-  /// (GET /api/admin/orders?page=...&pageSize=...&status=...&keyword=...&fromDate=...&toDate=...)
   Future<PagedResult<Order>> getOrders({
     int page = 1,
     int pageSize = 10,
@@ -68,7 +65,6 @@ class AdminOrderRepository {
     );
   }
 
-  /// Lấy chi tiết một đơn đặt lịch kèm OrderDetails (GET /api/admin/orders/{id})
   Future<Order> getOrderById(int id) async {
     final res = await _apiClient.get('/api/admin/orders/$id');
     if (res is Map) {
@@ -81,7 +77,6 @@ class AdminOrderRepository {
     );
   }
 
-  /// Cập nhật trạng thái đơn đặt lịch (PUT /api/admin/orders/{id}/status)
   Future<Order> updateOrderStatus(
     int id, {
     required String status,

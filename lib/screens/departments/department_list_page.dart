@@ -44,7 +44,6 @@ class _DepartmentListPageState extends State<DepartmentListPage> {
     try {
       await request;
     } catch (_) {
-      // FutureBuilder displays the error and offers a retry.
     }
   }
 

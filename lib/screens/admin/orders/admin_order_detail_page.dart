@@ -6,7 +6,6 @@ import 'package:medical_appointment_app/models/order.dart';
 import 'package:medical_appointment_app/repositories/admin_order_repository.dart';
 import 'package:medical_appointment_app/screens/admin/orders/widgets/order_status_chip.dart';
 
-/// Màn hình chi tiết đơn đặt lịch và cập nhật trạng thái dành cho Quản trị viên (ADMIN)
 class AdminOrderDetailPage extends StatefulWidget {
   const AdminOrderDetailPage({
     super.key,
@@ -826,7 +825,6 @@ class _AdminOrderDetailPageState extends State<AdminOrderDetailPage> {
   }
 }
 
-/// Dialog nhập lý do hủy đơn đặt lịch (bắt buộc nhập khi chọn Cancelled)
 class _CancellationReasonDialog extends StatefulWidget {
   const _CancellationReasonDialog();
 

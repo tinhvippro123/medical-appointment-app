@@ -19,7 +19,6 @@ class SessionHepler {
   static const String _claimRole =
       'http://schemas.microsoft.com/ws/2008/06/identity/claims/role';
 
-  /// Giải mã claim Role từ JWT payload (Base64 thuần, không cần package bên ngoài)
   static String? decodeRoleFromToken(String token) {
     try {
       final parts = token.trim().split('.');
@@ -176,7 +175,6 @@ class SessionHepler {
           final cart = cartRepository ?? CartRepository();
           await cart.clear();
         } catch (_) {
-          // Best-effort dọn giỏ trên server, không chặn đăng xuất nếu mạng/server lỗi
         }
       }
     } finally {

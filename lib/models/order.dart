@@ -1,4 +1,3 @@
-/// Các hằng số và hàm hỗ trợ cho trạng thái đơn đặt lịch
 abstract final class OrderStatus {
   static const String pending = 'Pending';
   static const String confirmed = 'Confirmed';
@@ -12,7 +11,6 @@ abstract final class OrderStatus {
     cancelled,
   ];
 
-  /// Chuẩn hóa chuỗi/số trạng thái về dạng PascalCase khớp backend
   static String normalize(dynamic raw) {
     if (raw == null) return pending;
     if (raw is num) {
@@ -43,7 +41,6 @@ abstract final class OrderStatus {
     }
   }
 
-  /// Trả về các trạng thái hợp lệ tiếp theo theo rule backend (AdminOrderService)
   static List<String> allowedNextStatuses(String currentStatus) {
     switch (normalize(currentStatus)) {
       case pending:
@@ -55,7 +52,6 @@ abstract final class OrderStatus {
     }
   }
 
-  /// Nhãn tiếng Việt tương ứng với từng trạng thái đơn hàng
   static String label(String status) {
     switch (normalize(status)) {
       case pending:
@@ -73,7 +69,6 @@ abstract final class OrderStatus {
   }
 }
 
-/// Model chi tiết từng lịch hẹn trong đơn đặt lịch (khớp AdminOrderItemResponse)
 class OrderDetail {
   final int id;
   final int orderId;
@@ -181,8 +176,6 @@ class OrderDetail {
       };
 }
 
-/// Model đơn đặt lịch dùng chung cho Admin và luồng Checkout/Lịch sử đặt lịch
-/// (khớp AdminOrderResponse & AdminOrderDetailResponse từ backend)
 class Order {
   final int id;
   final int userId;
@@ -373,7 +366,6 @@ class Order {
     return DateTime.tryParse(raw);
   }
 
-  /// Chuyển UTC sang giờ Việt Nam (UTC+7); giữ nguyên nếu là thời gian không kèm offset
   static DateTime toVietnamTime(DateTime dateTime) {
     if (dateTime.isUtc) {
       return dateTime.add(const Duration(hours: 7));
@@ -406,7 +398,6 @@ class Order {
     return '${date.year}-$month-$day';
   }
 
-  /// Định dạng tiền tệ VNĐ (ví dụ: 200.000 đ)
   static String formatMoney(double amount) {
     final rounded = amount.round();
     final negative = rounded < 0;
