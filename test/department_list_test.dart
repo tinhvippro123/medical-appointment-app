@@ -95,7 +95,11 @@ void main() {
               'name': 'Nhi khoa',
               'consultationFee': 50000,
               'imageUrl': '/images/departments/nhi.png',
+              'description':
+                  'Khám và tư vấn các vấn đề sức khỏe thường gặp ở trẻ em, '
+                  'theo dõi sự phát triển và hỗ trợ chăm sóc tại nhà.',
             },
+            {'id': 2, 'name': 'Tim mạch', 'consultationFee': 70000},
           ]),
         ),
         200,
@@ -126,12 +130,24 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Chọn chuyên khoa'), findsOneWidget);
-    expect(find.text('Phí khám: 50.000 đ'), findsOneWidget);
+    expect(find.text('50.000 đ'), findsNothing);
     final image = tester.widget<Image>(find.byType(Image));
     expect(
       (image.image as NetworkImage).url,
       'http://test.api/images/departments/nhi.png',
     );
+    final search = find.byType(TextField);
+    await tester.enterText(search, 'khong co');
+    await tester.pumpAndSettle();
+    expect(find.text('Không tìm thấy chuyên khoa.'), findsOneWidget);
+    await tester.enterText(search, 'nhi khoa');
+    await tester.pumpAndSettle();
+    expect(find.text('Tim mạch'), findsNothing);
+    await tester.tap(find.text('Xem thêm'));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+    await tester.tap(find.text('Đóng'));
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('Nhi khoa'));
     await tester.pumpAndSettle();

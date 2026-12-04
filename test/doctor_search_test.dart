@@ -5,7 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:medical_appointment_app/core/network/api_client.dart';
+import 'package:medical_appointment_app/models/patient_profile.dart';
 import 'package:medical_appointment_app/repositories/doctor_repository.dart';
+import 'package:medical_appointment_app/screens/booking/booking_page.dart';
+import 'package:medical_appointment_app/screens/doctors/detail/doctor_detail_page.dart';
 import 'package:medical_appointment_app/screens/doctors/search/doctor_search_page.dart';
 import 'package:medical_appointment_app/screens/doctors/search/widgets/doctor_search_card.dart';
 import 'package:medical_appointment_app/screens/home/widgets/healthcare_functions_panel.dart';
@@ -43,6 +46,62 @@ Map<String, dynamic> sampleDoctorJson({
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('Xem thông tin bác sĩ trong luồng đặt khám giữ ngày và hồ sơ', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 640);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final doctor = sampleDoctorJson(id: 42, name: 'Nguyễn Văn Minh');
+    final client = MockClient((request) async {
+      final Object response = switch (request.url.path) {
+        '/api/doctors' => {'items': [doctor], 'totalCount': 1},
+        '/api/doctors/42' => doctor,
+        '/api/doctors/42/related' => {'items': [], 'totalCount': 0},
+        '/api/doctors/42/day-offs' => [],
+        _ => throw StateError('Unexpected request ${request.url.path}'),
+      };
+      return http.Response.bytes(utf8.encode(jsonEncode(response)), 200);
+    });
+    addTearDown(client.close);
+    final repository = DoctorRepository(
+      apiClient: ApiClient(
+        client: client,
+        baseUrl: 'http://test.api',
+        tokenProvider: () async => null,
+      ),
+    );
+    const patient = PatientProfile(id: 1, fullName: 'Minh An', relationship: 'Con');
+    final date = DateTime(2026, 12, 5);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DoctorSearchPage(
+          repository: repository,
+          browse: true,
+          patient: patient,
+          bookingDate: date,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Thông tin bác sĩ'));
+    await tester.pumpAndSettle();
+    final detail = tester.widget<DoctorDetailPage>(find.byType(DoctorDetailPage));
+    expect(detail.doctorId, 42);
+    expect(detail.patient, same(patient));
+    expect(detail.bookingDate, date);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ThS.BS Nguyễn Văn Minh'));
+    await tester.pumpAndSettle();
+    final booking = tester.widget<BookingPage>(find.byType(BookingPage));
+    expect(booking.patient, same(patient));
+    expect(booking.initialDate, date);
+  });
 
   testWidgets('Danh sách tự tải trang 2 và thử lại khi gặp lỗi', (
     tester,

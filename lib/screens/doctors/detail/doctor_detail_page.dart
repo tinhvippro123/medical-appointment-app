@@ -18,11 +18,13 @@ class DoctorDetailPage extends StatefulWidget {
     this.doctorId,
     this.repository,
     this.patient,
+    this.bookingDate,
   });
 
   final int? doctorId;
   final DoctorRepository? repository;
   final PatientProfile? patient;
+  final DateTime? bookingDate;
 
   @override
   State<DoctorDetailPage> createState() => _DoctorDetailPageState();
@@ -199,13 +201,18 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
     try {
       final navigator = Navigator.of(context);
       final patient = widget.patient;
-      if (patient == null) {
+      if (patient == null && widget.bookingDate == null) {
         await navigator.pushNamed('/booking', arguments: _doctor!.id);
       } else {
         final doctorId = _doctor!.id;
         await navigator.push(
           MaterialPageRoute(
-            builder: (_) => BookingPage(doctorId: doctorId, patient: patient),
+            builder: (_) => BookingPage(
+              doctorId: doctorId,
+              patient: patient,
+              initialDate: widget.bookingDate,
+              doctorRepository: _repository,
+            ),
           ),
         );
       }
@@ -709,12 +716,19 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
                   onTap: () {
                     final navigator = Navigator.of(context);
                     final patient = widget.patient;
-                    if (patient == null) {
+                    if (patient == null && widget.bookingDate == null) {
                       navigator.pushReplacementNamed('/doctors/detail', arguments: rel.id);
                     } else {
-                      navigator.pushReplacement(MaterialPageRoute(builder: (_) => DoctorDetailPage(
-                        doctorId: rel.id, patient: patient,
-                      )));
+                      navigator.pushReplacement(
+                        MaterialPageRoute(
+                          builder: (_) => DoctorDetailPage(
+                            doctorId: rel.id,
+                            patient: patient,
+                            bookingDate: widget.bookingDate,
+                            repository: _repository,
+                          ),
+                        ),
+                      );
                     }
                   },
                 );
@@ -782,12 +796,14 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
             children: [
               Icon(icon, size: 20, color: AppColors.primary),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.text,
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
+                  ),
                 ),
               ),
             ],
@@ -810,24 +826,30 @@ class _DoctorDetailPageState extends State<DoctorDetailPage> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 18, color: iconColor ?? AppColors.muted),
           const SizedBox(width: 10),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.muted,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.muted,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
-          const Spacer(),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              color: valueColor ?? AppColors.text,
-              fontWeight: valueBold ? FontWeight.w700 : FontWeight.w600,
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 14,
+                color: valueColor ?? AppColors.text,
+                fontWeight: valueBold ? FontWeight.w700 : FontWeight.w600,
+              ),
             ),
           ),
         ],

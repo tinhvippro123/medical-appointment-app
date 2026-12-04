@@ -194,7 +194,7 @@ class _DoctorSearchPageState extends State<DoctorSearchPage> {
     }
   }
 
-  void _navigateToDetail(int doctorId) {
+  void _selectDoctor(int doctorId) {
     final navigator = Navigator.of(context);
     final patient = widget.patient;
     final bookingDate = widget.bookingDate;
@@ -211,13 +211,27 @@ class _DoctorSearchPageState extends State<DoctorSearchPage> {
       );
       return;
     }
-    if (patient == null) {
+    _openDoctorInfo(doctorId);
+  }
+
+  void _openDoctorInfo(int doctorId) {
+    FocusScope.of(context).unfocus();
+    final navigator = Navigator.of(context);
+    final patient = widget.patient;
+    if (patient == null && widget.bookingDate == null) {
       navigator.pushNamed('/doctors/detail', arguments: doctorId);
       return;
     }
-    navigator.push(MaterialPageRoute(builder: (_) => DoctorDetailPage(
-      doctorId: doctorId, patient: patient,
-    )));
+    navigator.push(
+      MaterialPageRoute(
+        builder: (_) => DoctorDetailPage(
+          doctorId: doctorId,
+          patient: patient,
+          bookingDate: widget.bookingDate,
+          repository: _repository,
+        ),
+      ),
+    );
   }
 
   @override
@@ -290,7 +304,16 @@ class _DoctorSearchPageState extends State<DoctorSearchPage> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text('Ngày khám · ${formatDisplayDate(widget.bookingDate!)}'),
             ),
-          Expanded(child: _buildBody()),
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: widget.bookingDate == null ? double.infinity : 760,
+                ),
+                child: _buildBody(),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -409,7 +432,10 @@ class _DoctorSearchPageState extends State<DoctorSearchPage> {
         return DoctorSearchCard(
           doctor: doctor,
           imageUrl: _repository.imageUrl(doctor.avatarUrl),
-          onTap: () => _navigateToDetail(doctor.id),
+          onTap: () => _selectDoctor(doctor.id),
+          onInfo: widget.bookingDate == null
+              ? null
+              : () => _openDoctorInfo(doctor.id),
         );
       },
     );

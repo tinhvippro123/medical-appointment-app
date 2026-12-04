@@ -44,12 +44,14 @@ class BookingPatientProfileSection extends StatelessWidget {
             children: [
               Icon(Icons.badge_outlined, size: 20, color: AppColors.primary),
               SizedBox(width: 8),
-              Text(
-                'Hồ sơ bệnh nhân',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.text,
+              Expanded(
+                child: Text(
+                  'Hồ sơ bệnh nhân',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
+                  ),
                 ),
               ),
             ],
@@ -64,9 +66,11 @@ class BookingPatientProfileSection extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
                 SizedBox(width: 10),
-                Text(
-                  'Đang tải danh sách hồ sơ...',
-                  style: TextStyle(fontSize: 14, color: AppColors.muted),
+                Expanded(
+                  child: Text(
+                    'Đang tải danh sách hồ sơ...',
+                    style: TextStyle(fontSize: 14, color: AppColors.muted),
+                  ),
                 ),
               ],
             )

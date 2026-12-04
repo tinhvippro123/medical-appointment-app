@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../helpers/search_text.dart';
 import '../../../models/home_demo_data.dart';
 import 'home_sections.dart';
 import '../function_order_store.dart';
@@ -55,31 +56,13 @@ class _HealthcareFunctionsPanelState extends State<HealthcareFunctionsPanel> {
     super.dispose();
   }
 
-  String normalize(String value) {
-    var result = value.toLowerCase().replaceAll('\n', ' ').replaceAll('đ', 'd');
-    const groups = [
-      'àáạảãâầấậẩẫăằắặẳẵ',
-      'èéẹẻẽêềếệểễ',
-      'ìíịỉĩ',
-      'òóọỏõôồốộổỗơờớợởỡ',
-      'ùúụủũưừứựửữ',
-      'ỳýỵỷỹ',
-    ];
-    const replacements = ['a', 'e', 'i', 'o', 'u', 'y'];
-    for (var i = 0; i < groups.length; i++) {
-      for (final rune in groups[i].runes) {
-        result = result.replaceAll(String.fromCharCode(rune), replacements[i]);
-      }
-    }
-    return result;
-  }
-
   @override
   Widget build(BuildContext context) {
+    final normalizedQuery = normalizeSearchText(query.trim());
     final services = orderedServices
         .where(
           (service) =>
-              normalize(service.title).contains(normalize(query.trim())),
+              normalizeSearchText(service.title).contains(normalizedQuery),
         )
         .toList();
     return Container(
@@ -171,15 +154,17 @@ class _HealthcareFunctionsPanelState extends State<HealthcareFunctionsPanel> {
                 controller: controller,
                 autofocus: true,
                 onChanged: (value) => setState(() => query = value),
-                onSubmitted: (value) =>
-                    Navigator.of(context).pushNamed('/doctors/search', arguments: value),
+                onSubmitted: (value) => Navigator.of(
+                  context,
+                ).pushNamed('/doctors/search', arguments: value),
                 decoration: InputDecoration(
                   hintText: 'Tìm chức năng hoặc bác sĩ...',
                   prefixIcon: IconButton(
                     tooltip: 'Tìm kiếm bác sĩ',
                     icon: const Icon(Icons.search),
-                    onPressed: () =>
-                        Navigator.of(context).pushNamed('/doctors/search', arguments: controller.text),
+                    onPressed: () => Navigator.of(
+                      context,
+                    ).pushNamed('/doctors/search', arguments: controller.text),
                   ),
                   filled: true,
                   fillColor: Colors.white,
@@ -202,8 +187,9 @@ class _HealthcareFunctionsPanelState extends State<HealthcareFunctionsPanel> {
                   ),
                   const SizedBox(height: 10),
                   FilledButton.tonalIcon(
-                    onPressed: () =>
-                        Navigator.of(context).pushNamed('/doctors/search', arguments: controller.text),
+                    onPressed: () => Navigator.of(
+                      context,
+                    ).pushNamed('/doctors/search', arguments: controller.text),
                     icon: const Icon(Icons.person_search_outlined),
                     label: const Text('Tìm kiếm bác sĩ'),
                   ),

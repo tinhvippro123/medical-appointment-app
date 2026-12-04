@@ -8,11 +8,13 @@ class DoctorSearchCard extends StatelessWidget {
     super.key,
     required this.doctor,
     this.imageUrl,
+    this.onInfo,
     required this.onTap,
   });
 
   final Doctor doctor;
   final String? imageUrl;
+  final VoidCallback? onInfo;
   final VoidCallback onTap;
 
   @override
@@ -72,12 +74,22 @@ class DoctorSearchCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.text,
+                        color: AppColors.dark,
                         height: 1.25,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (onInfo != null)
+                      TextButton(
+                        onPressed: onInfo,
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.dark,
+                          backgroundColor: AppColors.light,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
+                        child: const Text('Thông tin bác sĩ'),
+                      ),
                     const SizedBox(height: 5),
 
                     // Chuyên khoa
@@ -115,11 +127,13 @@ class DoctorSearchCard extends StatelessWidget {
                             color: Color(0xfff59e0b),
                           ),
                           const SizedBox(width: 5),
-                          Text(
-                            '${doctor.experienceYears} năm kinh nghiệm',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.muted,
+                          Flexible(
+                            child: Text(
+                              '${doctor.experienceYears} năm kinh nghiệm',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.muted,
+                              ),
                             ),
                           ),
                         ],
@@ -136,12 +150,14 @@ class DoctorSearchCard extends StatelessWidget {
                           color: Color(0xff10b981),
                         ),
                         const SizedBox(width: 5),
-                        Text(
-                          doctor.feeFormatted,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xff0f766e),
+                        Flexible(
+                          child: Text(
+                            doctor.feeFormatted,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xff0f766e),
+                            ),
                           ),
                         ),
                       ],
