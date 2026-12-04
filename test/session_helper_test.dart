@@ -1,9 +1,6 @@
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:medical_appointment_app/helpers/session_helper.dart';
-import 'package:medical_appointment_app/repositories/cart_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 String createFakeJwt(Map<String, dynamic> payload) {
@@ -70,81 +67,19 @@ void main() {
       expect(await SessionHepler.isAdmin(), isFalse);
     });
 
-    test('clear() xóa sạch token và role ngay cả khi CartRepository gặp lỗi', () async {
+    test('clear() xóa sạch token, role và trạng thái đăng nhập', () async {
       final adminToken = createFakeJwt({'Role': 'ADMIN'});
       await SessionHepler.saveToken(adminToken);
 
       expect(await SessionHepler.isLoggedIn(), isTrue);
+      expect(await SessionHepler.isAdmin(), isTrue);
 
-      final failingClient = MockClient((request) async {
-        return http.Response.bytes(
-          utf8.encode('{"message": "Server error"}'),
-          500,
-          headers: {'content-type': 'application/json; charset=utf-8'},
-        );
-      });
-      final failingCartRepo = CartRepository(
-        client: failingClient,
-        baseUrl: 'http://test.api',
-      );
-
-      await SessionHepler.clear(
-        clearRemoteCart: true,
-        cartRepository: failingCartRepo,
-      );
+      await SessionHepler.clear();
 
       expect(await SessionHepler.getToken(), isNull);
       expect(await SessionHepler.getRole(), isNull);
       expect(await SessionHepler.isLoggedIn(), isFalse);
       expect(await SessionHepler.isAdmin(), isFalse);
-    });
-
-    test('clear() hoạt động bình thường và xóa token/role khi bật clearRemoteCart', () async {
-      final patientToken = createFakeJwt({'Role': 'PATIENT'});
-      await SessionHepler.saveToken(patientToken);
-
-      expect(await SessionHepler.isLoggedIn(), isTrue);
-
-      var cartClearCalled = false;
-      final successClient = MockClient((request) async {
-        if (request.method == 'DELETE' && request.url.path == '/api/cart/clear') {
-          cartClearCalled = true;
-          return http.Response.bytes(const [], 204);
-        }
-        return http.Response.bytes(const [], 200);
-      });
-      final successCartRepo = CartRepository(
-        client: successClient,
-        baseUrl: 'http://test.api',
-      );
-
-      await SessionHepler.clear(
-        clearRemoteCart: true,
-        cartRepository: successCartRepo,
-      );
-
-      expect(cartClearCalled, isTrue);
-      expect(await SessionHepler.getToken(), isNull);
-      expect(await SessionHepler.getRole(), isNull);
-      expect(await SessionHepler.isLoggedIn(), isFalse);
-      expect(await SessionHepler.isAdmin(), isFalse);
-    });
-
-    test('clear() mặc định KHÔNG gọi DELETE /api/cart/clear', () async {
-      final patientToken = createFakeJwt({'Role': 'PATIENT'});
-      await SessionHepler.saveToken(patientToken);
-
-      var cartClearCalled = false;
-      final client = MockClient((request) async {
-        cartClearCalled = true;
-        return http.Response.bytes(const [], 204);
-      });
-      final cartRepo = CartRepository(client: client, baseUrl: 'http://test.api');
-
-      await SessionHepler.clear(cartRepository: cartRepo);
-
-      expect(cartClearCalled, isFalse);
-      expect(await SessionHepler.getToken(), isNull);
     });
 
     test('isAdmin() không tin user_role giả mạo và isLoggedIn() từ chối token hỏng', () async {

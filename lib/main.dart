@@ -32,7 +32,7 @@ Future<void> _handleGlobalUnauthorized() async {
   if (_handlingUnauthorized) return;
   _handlingUnauthorized = true;
   try {
-    await SessionHepler.clear(clearRemoteCart: false);
+    await SessionHepler.clear();
     final nav = appNavigatorKey.currentState;
     if (nav != null) {
       nav.pushNamedAndRemoveUntil('/login', (route) => false);

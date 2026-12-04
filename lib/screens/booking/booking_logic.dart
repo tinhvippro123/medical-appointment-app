@@ -234,8 +234,6 @@ String mapBookingErrorMessage(Object error) {
         return 'Hồ sơ bệnh nhân không hợp lệ hoặc không thuộc tài khoản của bạn.';
       case 'INVALID_TIME_SLOT':
         return 'Khung giờ không nằm trong lịch làm việc của bác sĩ.';
-      case 'CART_ITEM_DUPLICATE':
-        return 'Lịch này đã có trong giỏ hàng';
       case 'APPOINTMENT_TIME_PASSED':
         return 'Giờ khám đã trôi qua, vui lòng chọn khung giờ khác.';
       case 'DOCTOR_ON_LEAVE':

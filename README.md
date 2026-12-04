@@ -19,7 +19,7 @@ lib/
 ├── helpers/        # Validate form, JWT session helper, SQLite helper
 ├── models/         # Data models (Auth, Department, Doctor, Room, Order, PatientProfile...)
 ├── repositories/   # Các repository gọi API backend
-├── screens/        # Giao diện theo từng phân hệ (auth, home, doctors, booking, cart, payment, account, admin...)
+├── screens/        # Giao diện theo từng phân hệ (auth, home, doctors, booking, payment, account, admin...)
 ├── services/       # Social auth service (Google, Facebook)
 └── main.dart       # Khởi tạo ứng dụng và định tuyến
 ```

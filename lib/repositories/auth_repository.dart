@@ -77,7 +77,7 @@ class AuthRepository {
     await _api.put('/api/auth/change-password', body: request.toJson());
   }
 
-  Future<void> logoutRequest({bool clearRemoteCart = false}) async {
+  Future<void> logoutRequest() async {
     try {
       final jwt = await _token();
       if (jwt != null && jwt.isNotEmpty) {
@@ -88,7 +88,7 @@ class AuthRepository {
       }
     } catch (_) {
     } finally {
-      await SessionHepler.clear(clearRemoteCart: clearRemoteCart);
+      await SessionHepler.clear();
     }
   }
 
@@ -210,6 +210,5 @@ class AuthRepository {
   static Future<void> changePassword(ChangePasswordRequest request) =>
       AuthRepository().changePasswordRequest(request);
 
-  static Future<void> logout({bool clearRemoteCart = false}) =>
-      AuthRepository().logoutRequest(clearRemoteCart: clearRemoteCart);
+  static Future<void> logout() => AuthRepository().logoutRequest();
 }

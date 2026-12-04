@@ -162,7 +162,7 @@ class _AccountPageState extends State<AccountPage> {
     }
 
     setState(() => _loggingOut = true);
-    await _authRepo.logoutRequest(clearRemoteCart: false);
+    await _authRepo.logoutRequest();
     if (!mounted) {
       return;
     }

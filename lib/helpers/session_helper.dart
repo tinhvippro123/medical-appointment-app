@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_role_models.dart';
-import '../repositories/cart_repository.dart';
 import 'local_database_helper.dart';
 
 typedef SessionHelper = SessionHepler;
@@ -147,7 +146,7 @@ class SessionHepler {
     }
     final user = decodeToken(token);
     if (user == null || user.isExpired) {
-      await clear(clearRemoteCart: false);
+      await clear();
       return null;
     }
     return user;
@@ -163,28 +162,13 @@ class SessionHepler {
     return user != null;
   }
 
-  static Future<void> clear({
-    bool clearRemoteCart = false,
-    CartRepository? cartRepository,
-  }) async {
+  static Future<void> clear() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_tokenKey);
+    await prefs.remove(_roleKey);
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString(_tokenKey);
-      if (clearRemoteCart && token != null && token.isNotEmpty) {
-        try {
-          final cart = cartRepository ?? CartRepository();
-          await cart.clear();
-        } catch (_) {
-        }
-      }
-    } finally {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.remove(_tokenKey);
-      await prefs.remove(_roleKey);
-      try {
-        await LocalDatabaseHelper.clearSession();
-        await LocalDatabaseHelper.clearAllCaches();
-      } catch (_) {}
-    }
+      await LocalDatabaseHelper.clearSession();
+      await LocalDatabaseHelper.clearAllCaches();
+    } catch (_) {}
   }
 }

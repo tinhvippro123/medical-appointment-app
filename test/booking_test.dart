@@ -10,7 +10,6 @@ import 'package:medical_appointment_app/core/theme/app_theme.dart';
 import 'package:medical_appointment_app/models/doctor.dart';
 import 'package:medical_appointment_app/models/doctor_day_off.dart';
 import 'package:medical_appointment_app/models/patient_profile.dart';
-import 'package:medical_appointment_app/repositories/cart_repository.dart';
 import 'package:medical_appointment_app/repositories/doctor_repository.dart';
 import 'package:medical_appointment_app/repositories/patient_profile_repository.dart';
 import 'package:medical_appointment_app/screens/auth/login_page.dart';
@@ -371,7 +370,7 @@ void main() {
     });
   });
 
-  group('3. Models, CartRepository.addItem & Error Mapping', () {
+  group('3. Models & Error Mapping', () {
     test('PatientProfile.fromJson và DoctorDayOff.fromJson parse an toàn null', () {
       final p = PatientProfile.fromJson({'id': 5, 'fullName': null, 'relationship': null});
       expect(p.id, 5);
@@ -388,89 +387,6 @@ void main() {
       expect(dayOff.dateOnly, DateTime(2026, 11, 27));
     });
 
-    test('CartRepository.addItem gửi đúng body POST /api/cart (ẩn note khi rỗng) và giữ errorCode', () async {
-      final capturedBodies = <Map<String, dynamic>>[];
-
-      final mockClient = MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(request.url.path, '/api/cart');
-        expect(request.headers['Authorization'], 'Bearer jwt_test');
-
-        final decoded = jsonDecode(request.body) as Map<String, dynamic>;
-        capturedBodies.add(decoded);
-
-        if (decoded['timeSlot'] == '09:00-10:00') {
-          return jsonResponse(
-            {
-              'statusCode': 400,
-              'errorCode': 'DOCTOR_NOT_FOUND',
-              'message': 'Không tìm thấy thông tin bác sĩ!',
-            },
-            statusCode: 400,
-          );
-        }
-
-        return jsonResponse(
-          {
-            'id': 99,
-            'doctorId': decoded['doctorId'],
-            'doctorFullName': 'Nguyễn Minh Anh',
-            'doctorAvatarUrl': null,
-            'doctorIsActive': true,
-            'departmentName': 'Nội tổng quát',
-            'consultationFee': 150000,
-            'patientProfileId': decoded['patientProfileId'],
-            'patientProfileFullName': 'Trần Văn An',
-            'appointmentDate': decoded['appointmentDate'],
-            'timeSlot': decoded['timeSlot'],
-            'note': decoded['note'],
-          },
-          statusCode: 201,
-        );
-      });
-
-      final repo = CartRepository(
-        apiClient: ApiClient(
-          client: mockClient,
-          baseUrl: 'http://test.api',
-          tokenProvider: () async => 'jwt_test',
-        ),
-      );
-
-      final created = await repo.addItem(
-        doctorId: 1,
-        patientProfileId: 101,
-        appointmentDate: DateTime(2026, 11, 27),
-        timeSlot: '13:30-14:30',
-        note: '   ',
-      );
-
-      expect(created?.id, 99);
-      expect(capturedBodies.first, {
-        'doctorId': 1,
-        'patientProfileId': 101,
-        'appointmentDate': '2026-11-27',
-        'timeSlot': '13:30-14:30',
-      });
-      expect(capturedBodies.first.containsKey('note'), isFalse);
-
-      await expectLater(
-        () => repo.addItem(
-          doctorId: 1,
-          patientProfileId: 101,
-          appointmentDate: DateTime(2026, 11, 27),
-          timeSlot: '09:00-10:00',
-          note: 'Có ghi chú',
-        ),
-        throwsA(
-          isA<ApiException>()
-              .having((e) => e.statusCode, 'statusCode', 400)
-              .having((e) => e.errorCode, 'errorCode', 'DOCTOR_NOT_FOUND'),
-        ),
-      );
-      expect(capturedBodies.last['note'], 'Có ghi chú');
-    });
-
     test('mapBookingErrorMessage ánh xạ đúng mã lỗi và ValidationProblemDetails', () {
       expect(
         mapBookingErrorMessage(
@@ -481,16 +397,6 @@ void main() {
           ),
         ),
         contains('bác sĩ'),
-      );
-      expect(
-        mapBookingErrorMessage(
-          const ApiException(
-            statusCode: 400,
-            errorCode: 'CART_ITEM_DUPLICATE',
-            message: 'raw',
-          ),
-        ),
-        'Lịch này đã có trong giỏ hàng',
       );
       expect(
         mapBookingErrorMessage(
@@ -1039,7 +945,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Xác nhận thông tin'), findsOneWidget);
       expect(requests.every((request) => request.method == 'GET'), isTrue);
-      expect(requests.where((request) => request.url.path == '/api/cart'), isEmpty);
     });
 
     testWidgets('Ngày chọn trước trùng ngày nghỉ không hiện khung giờ', (
