@@ -298,18 +298,21 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
               TextFormField(
                 key: const ValueKey('doctor-name-field'),
                 controller: _fullNameController,
+                maxLength: 60,
                 decoration: InputDecoration(
                   labelText: 'Họ và tên bác sĩ *',
                   hintText: 'Nhập họ và tên đầy đủ',
+                  counterText: '',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   prefixIcon: const Icon(Icons.person_outline_rounded),
                 ),
                 validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
+                  final trimmed = val?.trim() ?? '';
+                  if (trimmed.isEmpty) {
                     return 'Vui lòng nhập họ và tên bác sĩ';
                   }
-                  if (val.trim().length > 100) {
-                    return 'Họ và tên không được vượt quá 100 ký tự';
+                  if (trimmed.length < 2 || trimmed.length > 60) {
+                    return 'Họ và tên phải từ 2 đến 60 ký tự';
                   }
                   return null;
                 },
@@ -319,15 +322,17 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
               TextFormField(
                 key: const ValueKey('doctor-qualification-field'),
                 controller: _qualificationController,
+                maxLength: 50,
                 decoration: InputDecoration(
                   labelText: 'Bằng cấp / Học vị',
-                  hintText: 'Ví dụ: ThS, BS.CKI, PGS.TS...',
+                  hintText: 'Ví dụ: ThS.BS, BS.CKI, PGS.TS.BS...',
+                  counterText: '',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                   prefixIcon: const Icon(Icons.school_outlined),
                 ),
                 validator: (val) {
-                  if (val != null && val.trim().length > 100) {
-                    return 'Bằng cấp không được vượt quá 100 ký tự';
+                  if (val != null && val.trim().length > 50) {
+                    return 'Bằng cấp không được vượt quá 50 ký tự';
                   }
                   return null;
                 },
@@ -369,18 +374,20 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
                     child: TextFormField(
                       key: const ValueKey('doctor-phone-field'),
                       controller: _phoneController,
+                      maxLength: 10,
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
                         labelText: 'Số điện thoại',
                         hintText: '09xxxxxxxx',
+                        counterText: '',
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         prefixIcon: const Icon(Icons.phone_outlined),
                       ),
                       validator: (val) {
                         if (val != null && val.trim().isNotEmpty) {
-                          final phoneRegExp = RegExp(r'^0\d{9}$');
+                          final phoneRegExp = RegExp(r'^0[35789]\d{8}$');
                           if (!phoneRegExp.hasMatch(val.trim())) {
-                            return 'SĐT gồm 10 số (bắt đầu bằng 0)';
+                            return 'SĐT 10 số (03, 05, 07, 08, 09)';
                           }
                         }
                         return null;
@@ -464,7 +471,7 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         labelText: 'Năm kinh nghiệm *',
-                        hintText: '0 - 70',
+                        hintText: '0 - 60',
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         prefixIcon: const Icon(Icons.work_history_outlined),
                       ),
@@ -473,8 +480,8 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
                           return 'Nhập năm kinh nghiệm';
                         }
                         final num = int.tryParse(val.trim());
-                        if (num == null || num < 0 || num > 70) {
-                          return 'Từ 0 đến 70 năm';
+                        if (num == null || num < 0 || num > 60) {
+                          return 'Từ 0 đến 60 năm';
                         }
                         return null;
                       },

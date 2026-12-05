@@ -166,16 +166,23 @@ class _DepartmentFormPageState extends State<DepartmentFormPage> {
                   TextFormField(
                     controller: name,
                     enabled: !busy,
-                    maxLength: 200,
+                    maxLength: 100,
                     textInputAction: TextInputAction.next,
                     decoration: const InputDecoration(
                       labelText: 'Tên chuyên khoa *',
                       hintText: 'Ví dụ: Nội tổng quát',
                       border: OutlineInputBorder(),
                     ),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? 'Vui lòng nhập tên chuyên khoa'
-                        : null,
+                    validator: (value) {
+                      final raw = value?.trim() ?? '';
+                      if (raw.isEmpty) {
+                        return 'Vui lòng nhập tên chuyên khoa';
+                      }
+                      if (raw.length < 2 || raw.length > 100) {
+                        return 'Tên chuyên khoa phải từ 2 đến 100 ký tự';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -197,8 +204,8 @@ class _DepartmentFormPageState extends State<DepartmentFormPage> {
                         return 'Vui lòng nhập phí khám';
                       }
                       final parsed = double.tryParse(raw);
-                      if (parsed == null || parsed <= 0) {
-                        return 'Phí khám phải lớn hơn 0';
+                      if (parsed == null || parsed < 1000 || parsed > 50000000) {
+                        return 'Phí khám phải từ 1.000 đ đến 50.000.000 đ';
                       }
                       return null;
                     },
@@ -207,6 +214,7 @@ class _DepartmentFormPageState extends State<DepartmentFormPage> {
                   TextFormField(
                     controller: description,
                     enabled: !busy,
+                    maxLength: 1000,
                     minLines: 4,
                     maxLines: 8,
                     decoration: const InputDecoration(

@@ -144,7 +144,8 @@ class _PatientProfileFormPageState extends State<PatientProfileFormPage> {
                       'fullName',
                       'Họ và tên',
                       requiredField: true,
-                      maxLength: 100,
+                      maxLength: 60,
+                      extraValidator: FormValidators.validateFullName,
                     ),
                     OutlinedButton.icon(
                       onPressed: _saving ? null : _pickBirthDate,
@@ -175,12 +176,18 @@ class _PatientProfileFormPageState extends State<PatientProfileFormPage> {
                     _textField(
                       'identityCardNumber',
                       'CCCD',
-                      maxLength: 20,
+                      maxLength: 12,
                       keyboardType: TextInputType.number,
+                      extraValidator: FormValidators.validateOptionalCccd,
                     ),
-                    _textField('healthInsuranceNumber', 'BHYT', maxLength: 50),
-                    _textField('ethnicity', 'Dân tộc', maxLength: 50),
-                    _textField('occupation', 'Nghề nghiệp', maxLength: 100),
+                    _textField(
+                      'healthInsuranceNumber',
+                      'BHYT',
+                      maxLength: 15,
+                      extraValidator: FormValidators.validateOptionalBhyt,
+                    ),
+                    _textField('ethnicity', 'Dân tộc', maxLength: 30),
+                    _textField('occupation', 'Nghề nghiệp', maxLength: 80),
                     _textField(
                       'phone',
                       'Số điện thoại',
@@ -192,12 +199,12 @@ class _PatientProfileFormPageState extends State<PatientProfileFormPage> {
                         return FormValidators.validatePhone(text);
                       },
                     ),
-                    _textField('address', 'Địa chỉ'),
+                    _textField('address', 'Địa chỉ', maxLength: 250),
                     _textField(
                       'relationship',
                       'Mối quan hệ',
                       requiredField: true,
-                      maxLength: 50,
+                      maxLength: 30,
                     ),
                     FilledButton(
                       onPressed: _saving ? null : _save,

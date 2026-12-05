@@ -70,6 +70,9 @@ String? validateMaxPatients(String? value) {
   if (parsed == null || parsed <= 0) {
     return 'Số bệnh nhân tối đa phải lớn hơn 0';
   }
+  if (parsed > 200) {
+    return 'Số bệnh nhân tối đa không vượt quá 200';
+  }
   return null;
 }
 

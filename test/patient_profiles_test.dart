@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:medical_appointment_app/core/network/api_client.dart';
+import 'package:medical_appointment_app/helpers/form_validators.dart';
 import 'package:medical_appointment_app/models/patient_profile.dart';
 import 'package:medical_appointment_app/repositories/patient_profile_repository.dart';
 import 'package:medical_appointment_app/screens/patient_profiles/patient_profiles_page.dart';
@@ -146,5 +147,26 @@ void main() {
       'PUT /api/patient-profiles/3',
       'DELETE /api/patient-profiles/3',
     ]);
+  });
+
+  test('FormValidators kiểm tra đúng chuẩn SĐT, CCCD, BHYT và họ tên Việt Nam', () {
+    expect(FormValidators.validatePhone('0987654321'), isNull);
+    expect(FormValidators.validatePhone('0371234855'), isNull);
+    expect(FormValidators.validatePhone('0111111111'), isNotNull);
+    expect(FormValidators.validatePhone('098765432'), isNotNull);
+
+    expect(FormValidators.validateOptionalCccd(''), isNull);
+    expect(FormValidators.validateOptionalCccd('079098012345'), isNull);
+    expect(FormValidators.validateOptionalCccd('07909801234'), isNotNull);
+    expect(FormValidators.validateOptionalCccd('0790980123456'), isNotNull);
+
+    expect(FormValidators.validateOptionalBhyt(''), isNull);
+    expect(FormValidators.validateOptionalBhyt('DN4791234567890'), isNull);
+    expect(FormValidators.validateOptionalBhyt('7912345678'), isNull);
+    expect(FormValidators.validateOptionalBhyt('123456789012'), isNotNull);
+
+    expect(FormValidators.validateFullName('Nguyễn Thị Công Tằng Tôn Nữ Ngọc Minh Phương'), isNull);
+    expect(FormValidators.validateFullName('A'), isNotNull);
+    expect(FormValidators.validateFullName('A' * 61), isNotNull);
   });
 }

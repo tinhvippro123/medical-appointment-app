@@ -1,5 +1,7 @@
 class FormValidators {
-  static final RegExp vnPhoneRegex = RegExp(r'^0\d{9}$');
+  static final RegExp vnPhoneRegex = RegExp(r'^0[35789]\d{8}$');
+  static final RegExp cccdRegex = RegExp(r'^\d{12}$');
+  static final RegExp bhytRegex = RegExp(r'^([A-Za-z]{2}\d{13}|\d{10})$');
   static final RegExp roleKeyRegex = RegExp(r'^[A-Za-z0-9_]+$');
   static final RegExp emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
   static final RegExp otp6Regex = RegExp(r'^\d{6}$');
@@ -9,8 +11,8 @@ class FormValidators {
     if (trimmed.isEmpty) {
       return 'Vui lòng nhập họ và tên';
     }
-    if (trimmed.length < 2 || trimmed.length > 40) {
-      return 'Họ tên phải từ 2 đến 40 ký tự';
+    if (trimmed.length < 2 || trimmed.length > 60) {
+      return 'Họ tên phải từ 2 đến 60 ký tự';
     }
     return null;
   }
@@ -21,7 +23,29 @@ class FormValidators {
       return 'Vui lòng nhập số điện thoại';
     }
     if (!vnPhoneRegex.hasMatch(trimmed)) {
-      return 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng số 0';
+      return 'Số điện thoại phải gồm 10 chữ số (đầu 03, 05, 07, 08, 09)';
+    }
+    return null;
+  }
+
+  static String? validateOptionalCccd(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    if (!cccdRegex.hasMatch(trimmed)) {
+      return 'Số CCCD phải gồm đúng 12 chữ số';
+    }
+    return null;
+  }
+
+  static String? validateOptionalBhyt(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    if (!bhytRegex.hasMatch(trimmed)) {
+      return 'Số BHYT phải gồm 15 ký tự (VD: DN4791234567890) hoặc 10 chữ số';
     }
     return null;
   }
