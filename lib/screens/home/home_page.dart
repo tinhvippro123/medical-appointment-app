@@ -138,7 +138,7 @@ class _HomePageState extends State<HomePage>
                         } else if (title == 'Hồ sơ bệnh nhân') {
                           selectTab(3);
                         } else if (title == 'Bác sĩ') {
-                          Navigator.of(context).pushNamed('/departments');
+                          Navigator.of(context).pushNamed('/doctors');
                         } else if (title == 'Hướng dẫn sử dụng') {
                           Navigator.of(context).push(
                             MaterialPageRoute<void>(

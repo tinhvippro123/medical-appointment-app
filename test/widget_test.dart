@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:medical_appointment_app/main.dart';
 import 'package:medical_appointment_app/screens/account/account_page.dart';
 import 'package:medical_appointment_app/screens/booking/order_history_page.dart';
-import 'package:medical_appointment_app/screens/departments/department_list_page.dart';
+import 'package:medical_appointment_app/screens/doctors/search/doctor_search_page.dart';
 import 'package:medical_appointment_app/screens/home/home_page.dart';
 import 'package:medical_appointment_app/screens/home/usage_guide_page.dart';
 import 'package:medical_appointment_app/screens/home/widgets/home_header.dart';
@@ -214,7 +214,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Chọn hồ sơ'), findsOneWidget);
   });
-  testWidgets('Ô Bác sĩ mở danh sách chuyên khoa để xem bác sĩ', (
+  testWidgets('Ô Bác sĩ mở thẳng danh sách bác sĩ', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({
@@ -233,11 +233,12 @@ void main() {
     await tester.tap(doctors);
     await tester.pumpAndSettle();
 
-    final departments = tester.widget<DepartmentListPage>(
-      find.byType(DepartmentListPage),
+    final doctorSearch = tester.widget<DoctorSearchPage>(
+      find.byType(DoctorSearchPage),
     );
-    expect(departments.patient, isNull);
-    expect(find.text('Danh sách chuyên khoa'), findsOneWidget);
+    expect(doctorSearch.browse, isTrue);
+    expect(doctorSearch.department, isNull);
+    expect(find.text('Danh sách bác sĩ'), findsOneWidget);
   });
   for (final width in [320.0, 390.0, 800.0]) {
     testWidgets('Không tràn bố cục ở chiều rộng $width và chữ lớn', (
