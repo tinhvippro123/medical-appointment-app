@@ -212,8 +212,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('BS Nguyễn Văn An'), findsOneWidget);
-      expect(find.text('ThS'), findsOneWidget);
+      expect(find.text('ThS BS Nguyễn Văn An'), findsOneWidget);
       expect(find.text('200.000 đ'), findsOneWidget);
 
       final deleteBtn = find.byKey(const ValueKey('delete-doctor-1'));
