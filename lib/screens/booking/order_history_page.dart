@@ -210,7 +210,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                               color: AppColors.text,
                             ),
                             decoration: InputDecoration(
-                              hintText: 'Tìm mã đơn (#9), bác sĩ, chuyên khoa...',
+                              hintText: 'Tìm mã phiếu (#9), bác sĩ, chuyên khoa...',
                               hintStyle: const TextStyle(
                                 fontSize: 13.5,
                                 color: AppColors.muted,
@@ -261,7 +261,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                                     key: const ValueKey(
                                       'patient-order-search-btn',
                                     ),
-                                    tooltip: 'Tìm đơn khám',
+                                    tooltip: 'Tìm phiếu khám',
                                     onPressed: _applySearch,
                                     icon: const Icon(
                                       Icons.arrow_forward_rounded,
@@ -399,7 +399,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                             const SizedBox(height: 6),
                             Text(
                               hasFilter
-                                  ? 'Không tìm thấy đơn đặt khám phù hợp.'
+                                  ? 'Không tìm thấy phiếu khám phù hợp.'
                                   : 'Bạn chưa có lịch hẹn nào.',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
@@ -455,7 +455,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              'Đơn #${order.id}',
+                                              'Phiếu khám #${order.id}',
                                               style: const TextStyle(
                                                 fontSize: 15,
                                                 fontWeight: FontWeight.w700,
@@ -717,7 +717,7 @@ class _OrderInfoState extends State<OrderInfo> {
                 children: [
                   ListTile(
                     title: Text(
-                      'Đơn #${_order.id} · ${_order.totalAmountFormatted}',
+                      'Phiếu khám #${_order.id} · ${_order.totalAmountFormatted}',
                     ),
                     subtitle: Text(
                       '${_order.paymentMethodLabel} · ${_order.paymentStatusLabel}',

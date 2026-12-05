@@ -215,8 +215,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Đơn #10'), findsOneWidget);
-    expect(find.textContaining('Đơn #25'), findsOneWidget);
+    expect(find.textContaining('Phiếu khám #10'), findsOneWidget);
+    expect(find.textContaining('Phiếu khám #25'), findsOneWidget);
 
     await tester.enterText(
       find.byKey(const ValueKey('patient-order-search-field')),
@@ -226,8 +226,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(queryHistory.last['search'], 'Minh Anh');
-    expect(find.textContaining('Đơn #10'), findsNothing);
-    expect(find.textContaining('Đơn #25'), findsOneWidget);
+    expect(find.textContaining('Phiếu khám #10'), findsNothing);
+    expect(find.textContaining('Phiếu khám #25'), findsOneWidget);
   });
 
   testWidgets('Bộ lọc tìm kiếm trong OrderHistoryPage lọc theo hồ sơ và sắp xếp', (

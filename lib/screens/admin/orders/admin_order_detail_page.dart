@@ -189,7 +189,7 @@ class _AdminOrderDetailPageState extends State<AdminOrderDetailPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Bạn có chắc chắn muốn chuyển đơn #$orderId từ "${OrderStatus.label(currentStatus)}" sang "${OrderStatus.label(nextStatus)}"?',
+              'Bạn có chắc chắn muốn chuyển phiếu khám #$orderId từ "${OrderStatus.label(currentStatus)}" sang "${OrderStatus.label(nextStatus)}"?',
             ),
             if (cancellationReason != null &&
                 cancellationReason.trim().isNotEmpty) ...[
@@ -807,7 +807,7 @@ class _AdminOrderDetailPageState extends State<AdminOrderDetailPage> {
               ? BackButton(onPressed: _isUpdating ? null : _popWithResult)
               : null,
           title: Text(
-            'Chi tiết đơn #${widget.orderId}',
+            'Chi tiết phiếu khám #${widget.orderId}',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           actions: [

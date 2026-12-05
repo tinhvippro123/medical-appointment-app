@@ -354,7 +354,7 @@ class _AdminOrderPageState extends State<AdminOrderPage> {
                     onSubmitted: (_) => _applyKeywordSearch(),
                     style: const TextStyle(fontSize: 14, color: AppColors.text),
                     decoration: InputDecoration(
-                      hintText: 'Tìm tên, SĐT hoặc #mã đơn...',
+                      hintText: 'Tìm tên, SĐT hoặc #mã phiếu...',
                       hintStyle: const TextStyle(
                         fontSize: 13.5,
                         color: AppColors.muted,
@@ -606,7 +606,7 @@ class _AdminOrderPageState extends State<AdminOrderPage> {
               Row(
                 children: [
                   Text(
-                    'Đơn #${order.id}',
+                    'Phiếu khám #${order.id}',
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,

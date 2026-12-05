@@ -438,7 +438,7 @@ class _OnlinePaymentPageState extends State<OnlinePaymentPage> {
             label: 'Đơn vị thụ hưởng',
             value: 'TRUNG TÂM Y TẾ HIỆP PHƯỚC',
           ),
-          _InfoLine(label: 'Mã đơn khám', value: '#${session.orderId}'),
+          _InfoLine(label: 'Mã phiếu khám', value: '#${session.orderId}'),
           _InfoLine(label: 'Mã tham chiếu', value: session.txnRef),
           _InfoLine(
             label: 'Số tiền thanh toán',
@@ -836,7 +836,7 @@ class _OnlinePaymentPageState extends State<OnlinePaymentPage> {
                 const Divider(height: 1),
                 const SizedBox(height: 12),
                 _InfoLine(
-                  label: 'Mã đơn đặt lịch',
+                  label: 'Mã phiếu khám',
                   value: '#${result.orderId}',
                 ),
                 _InfoLine(label: 'Phương thức', value: result.paymentMethod),
@@ -897,7 +897,7 @@ class _OnlinePaymentPageState extends State<OnlinePaymentPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Thanh toán ${widget.method} · Đơn #${widget.order.id}'),
+        title: Text('Thanh toán ${widget.method} · Phiếu khám #${widget.order.id}'),
       ),
       body: SafeArea(
         child: _paymentResult != null

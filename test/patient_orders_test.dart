@@ -191,7 +191,7 @@ void main() {
       await tester.tap(find.text('Lịch sử'));
       await tester.pumpAndSettle();
       expect(find.text('1 lịch hẹn'), findsOneWidget);
-      await tester.tap(find.textContaining('Đơn #9'));
+      await tester.tap(find.textContaining('Phiếu khám #9'));
       await tester.pumpAndSettle();
       expect(find.text('PHIẾU KHÁM BỆNH'), findsOneWidget);
       expect(
