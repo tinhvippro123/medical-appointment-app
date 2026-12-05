@@ -109,6 +109,7 @@ class LocalDatabaseHelper {
         fullName: (row['full_name'] ?? '') as String,
         phone: (row['phone'] ?? '') as String,
         roleKey: (row['role_key'] ?? '') as String,
+        authProvider: decoded?.authProvider,
         expiresAt: decoded?.expiresAt,
       ),
       token: token,

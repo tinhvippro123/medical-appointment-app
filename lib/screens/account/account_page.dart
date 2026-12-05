@@ -108,6 +108,7 @@ class _AccountPageState extends State<AccountPage> {
               fullName: updatedProfile.fullName,
               phone: updatedProfile.phone,
               roleKey: updatedProfile.roleKey,
+              authProvider: updatedProfile.authProvider,
             );
       });
       _showTopSuccessToast('Cập nhật thông tin thành công.');
@@ -184,7 +185,10 @@ class _AccountPageState extends State<AccountPage> {
     }
 
     final cleanName = user.fullName.trim();
-    final maskedPhone = maskPhoneNumber(user.phone);
+    final maskedPhone = maskPhoneNumber(
+      user.phone,
+      authProvider: user.authProvider,
+    );
 
     return ColoredBox(
       color: const Color(0xfff4f7fb),

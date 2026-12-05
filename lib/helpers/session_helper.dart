@@ -62,6 +62,10 @@ class SessionHepler {
           (claims[_claimName] ?? claims['unique_name'] ?? claims['name'] ?? '')
               .toString();
       final phone = (claims[_claimPhone] ?? claims['phone'] ?? '').toString();
+      final rawAuthProvider = claims['auth_provider']?.toString().trim();
+      final authProvider = rawAuthProvider != null && rawAuthProvider.isNotEmpty
+          ? rawAuthProvider
+          : null;
       final roleKey =
           (claims[_claimRole] ?? claims['Role'] ?? claims['role'] ?? 'PATIENT')
               .toString()
@@ -81,6 +85,7 @@ class SessionHepler {
         fullName: fullName,
         phone: phone,
         roleKey: roleKey.isEmpty ? 'PATIENT' : roleKey,
+        authProvider: authProvider,
         expiresAt: expiresAt,
       );
     } catch (_) {

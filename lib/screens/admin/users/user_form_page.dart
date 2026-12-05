@@ -45,6 +45,7 @@ class _UserFormPageState extends State<UserFormPage> {
   String? _error;
 
   bool get _isEdit => widget.user != null;
+  bool get _isSocialUser => widget.user?.isSocialAccount ?? false;
 
   @override
   void dispose() {
@@ -143,9 +144,11 @@ class _UserFormPageState extends State<UserFormPage> {
                 TextFormField(
                   controller: _nameController,
                   enabled: !_busy,
+                  maxLength: 60,
                   decoration: const InputDecoration(
                     labelText: 'Họ và tên *',
                     hintText: 'Ví dụ: Nguyễn Văn A',
+                    counterText: '',
                     prefixIcon: Icon(Icons.person_outline_rounded),
                     border: OutlineInputBorder(),
                     filled: true,
@@ -157,25 +160,36 @@ class _UserFormPageState extends State<UserFormPage> {
                 TextFormField(
                   controller: _phoneController,
                   enabled: !_busy,
+                  maxLength: 10,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Số điện thoại *',
+                  decoration: InputDecoration(
+                    labelText: _isEdit && _isSocialUser
+                        ? 'Số điện thoại (tùy chọn)'
+                        : 'Số điện thoại *',
                     hintText: 'Ví dụ: 0912345678',
-                    prefixIcon: Icon(Icons.phone_iphone_rounded),
-                    border: OutlineInputBorder(),
+                    helperText: _isEdit && _isSocialUser
+                        ? 'Tài khoản liên kết ${widget.user!.authProvider}, có thể để trống'
+                        : null,
+                    counterText: '',
+                    prefixIcon: const Icon(Icons.phone_iphone_rounded),
+                    border: const OutlineInputBorder(),
                     filled: true,
                     fillColor: Colors.white,
                   ),
-                  validator: FormValidators.validatePhone,
+                  validator: _isEdit && _isSocialUser
+                      ? FormValidators.validateOptionalPhone
+                      : FormValidators.validatePhone,
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _emailController,
                   enabled: !_busy,
+                  maxLength: 100,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
                     labelText: 'Email (tùy chọn)',
                     hintText: 'Ví dụ: bacsi@hiepphuoc.vn',
+                    counterText: '',
                     prefixIcon: Icon(Icons.email_outlined),
                     border: OutlineInputBorder(),
                     filled: true,

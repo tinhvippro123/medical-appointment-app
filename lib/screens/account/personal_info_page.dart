@@ -5,28 +5,14 @@ import '../../models/auth_models.dart';
 import '../../models/user_role_models.dart';
 import '../../repositories/auth_repository.dart';
 
-bool isSocialPlaceholderPhone(String rawPhone) {
-  final upper = rawPhone.trim().toUpperCase();
-  return upper.startsWith('GG_') ||
-      upper.startsWith('FB_') ||
-      upper.startsWith('ZL_');
-}
-
-String socialProviderLabel(String rawPhone) {
-  final upper = rawPhone.trim().toUpperCase();
-  if (upper.startsWith('GG_')) return 'Tài khoản Google';
-  if (upper.startsWith('FB_')) return 'Tài khoản Facebook';
-  if (upper.startsWith('ZL_')) return 'Tài khoản Zalo';
-  return '';
-}
-
-String maskPhoneNumber(String rawPhone) {
+String maskPhoneNumber(String rawPhone, {String? authProvider}) {
   final digits = rawPhone.trim();
-  if (isSocialPlaceholderPhone(digits)) {
-    return socialProviderLabel(digits);
+  if (digits.isEmpty) {
+    final provider = authProvider?.trim() ?? '';
+    return provider.isNotEmpty ? 'Tài khoản $provider' : 'Chưa cập nhật';
   }
   if (digits.length < 7) {
-    return digits.isEmpty ? 'Chưa cập nhật' : digits;
+    return digits;
   }
   final prefix = digits.substring(0, 3);
   final suffix = digits.substring(digits.length - 3);
@@ -59,6 +45,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
   bool _isLoading = true;
   bool _isSaving = false;
   late String _phone = widget.initialUser.phone;
+  late String? _authProvider = widget.initialUser.authProvider;
   DateTime? _dateOfBirth;
   String? _gender;
 
@@ -104,6 +91,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
       if (!mounted) return;
       setState(() {
         _phone = profile.phone;
+        _authProvider = profile.authProvider;
         _populateNameControllers(profile.fullName);
         _emailController.text = profile.email ?? '';
         _dateOfBirth = profile.dateOfBirth;
@@ -260,8 +248,9 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isSocialAccount = isSocialPlaceholderPhone(_phone);
-    final maskedPhone = maskPhoneNumber(_phone);
+    final isSocialAccount =
+        _phone.trim().isEmpty && (_authProvider?.trim().isNotEmpty ?? false);
+    final maskedPhone = maskPhoneNumber(_phone, authProvider: _authProvider);
     final previewName = _combinedFullName;
 
     return Scaffold(
@@ -457,7 +446,9 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                                 ),
                               ),
                               TextFormField(
-                                key: ValueKey('personal-info-phone-$_phone'),
+                                key: ValueKey(
+                                  'personal-info-phone-$_phone-$_authProvider',
+                                ),
                                 initialValue: maskedPhone,
                                 enabled: false,
                                 style: const TextStyle(

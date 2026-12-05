@@ -128,17 +128,20 @@ class UserRepository {
   Future<UserItem> update(
     int id, {
     required String fullName,
-    required String phone,
+    String? phone,
     String? email,
     required int roleId,
     required bool isActive,
   }) async {
+    final trimmedPhone = phone?.trim();
     final trimmedEmail = email?.trim();
     final data = await _api.put(
       '/api/users/$id',
       body: {
         'fullName': fullName.trim(),
-        'phone': phone.trim(),
+        'phone': trimmedPhone == null || trimmedPhone.isEmpty
+            ? null
+            : trimmedPhone,
         'email': trimmedEmail == null || trimmedEmail.isEmpty
             ? null
             : trimmedEmail,

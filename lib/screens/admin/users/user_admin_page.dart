@@ -4,7 +4,6 @@ import '../../../helpers/session_helper.dart';
 import '../../../models/user_role_models.dart';
 import '../../../repositories/role_repository.dart';
 import '../../../repositories/user_repository.dart';
-import '../../account/personal_info_page.dart';
 import 'user_form_page.dart';
 
 class UserAdminPage extends StatefulWidget {
@@ -166,9 +165,7 @@ class _UserAdminPageState extends State<UserAdminPage> {
     if (user.id == _currentUserId || _busyIds.contains(user.id)) {
       return;
     }
-    final phoneLabel = isSocialPlaceholderPhone(user.phone)
-        ? socialProviderLabel(user.phone)
-        : user.phone;
+    final phoneLabel = user.contactLabel;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -518,14 +515,12 @@ class _UserAdminPageState extends State<UserAdminPage> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(() {
-                      final phoneLabel = isSocialPlaceholderPhone(user.phone)
-                          ? socialProviderLabel(user.phone)
-                          : user.phone;
-                      return user.email?.isNotEmpty == true
-                          ? '$phoneLabel - ${user.email}'
-                          : phoneLabel;
-                    }(), style: const TextStyle(color: AppColors.muted)),
+                    Text(
+                      user.email?.isNotEmpty == true
+                          ? '${user.contactLabel} - ${user.email}'
+                          : user.contactLabel,
+                      style: const TextStyle(color: AppColors.muted),
+                    ),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 10,

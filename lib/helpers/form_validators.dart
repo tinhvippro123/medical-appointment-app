@@ -28,6 +28,17 @@ class FormValidators {
     return null;
   }
 
+  static String? validateOptionalPhone(String? value) {
+    final trimmed = value?.trim() ?? '';
+    if (trimmed.isEmpty) {
+      return null;
+    }
+    if (!vnPhoneRegex.hasMatch(trimmed)) {
+      return 'Số điện thoại phải gồm 10 chữ số (đầu 03, 05, 07, 08, 09)';
+    }
+    return null;
+  }
+
   static String? validateOptionalCccd(String? value) {
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) {

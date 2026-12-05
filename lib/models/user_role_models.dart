@@ -4,6 +4,7 @@ class SessionUser {
     required this.fullName,
     required this.phone,
     required this.roleKey,
+    this.authProvider,
     this.expiresAt,
   });
 
@@ -11,6 +12,7 @@ class SessionUser {
   final String fullName;
   final String phone;
   final String roleKey;
+  final String? authProvider;
   final DateTime? expiresAt;
 
   bool get isAdmin => roleKey.toUpperCase() == 'ADMIN';
@@ -105,6 +107,7 @@ class UserItem {
     required this.id,
     required this.fullName,
     required this.phone,
+    this.authProvider,
     this.email,
     required this.roleId,
     required this.roleKey,
@@ -116,6 +119,7 @@ class UserItem {
   final int id;
   final String fullName;
   final String phone;
+  final String? authProvider;
   final String? email;
   final int roleId;
   final String roleKey;
@@ -123,11 +127,29 @@ class UserItem {
   final bool isActive;
   final DateTime? createdAt;
 
+  bool get isSocialAccount =>
+      authProvider != null && authProvider!.trim().isNotEmpty;
+
+  String get contactLabel {
+    final cleanPhone = phone.trim();
+    if (cleanPhone.isNotEmpty) {
+      return cleanPhone;
+    }
+    if (isSocialAccount) {
+      return 'Tài khoản ${authProvider!.trim()}';
+    }
+    return 'Chưa có SĐT';
+  }
+
   factory UserItem.fromJson(Map<String, dynamic> json) {
+    final rawProvider = json['authProvider']?.toString().trim();
     return UserItem(
       id: (json['id'] as num?)?.toInt() ?? 0,
       fullName: (json['fullName'] ?? '').toString(),
       phone: (json['phone'] ?? '').toString(),
+      authProvider: rawProvider != null && rawProvider.isNotEmpty
+          ? rawProvider
+          : null,
       email: json['email']?.toString(),
       roleId: (json['roleId'] as num?)?.toInt() ?? 0,
       roleKey: (json['roleKey'] ?? '').toString(),
@@ -173,6 +195,7 @@ class UserItem {
       id: id,
       fullName: fullName,
       phone: phone,
+      authProvider: authProvider,
       email: email,
       roleId: roleId ?? this.roleId,
       roleKey: roleKey ?? this.roleKey,

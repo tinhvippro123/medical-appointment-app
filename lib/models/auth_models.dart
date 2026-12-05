@@ -110,6 +110,7 @@ class MyProfile {
   final int id;
   final String fullName;
   final String phone;
+  final String? authProvider;
   final String? email;
   final String roleKey;
   final String roleName;
@@ -120,6 +121,7 @@ class MyProfile {
     required this.id,
     required this.fullName,
     required this.phone,
+    this.authProvider,
     this.email,
     required this.roleKey,
     required this.roleName,
@@ -129,10 +131,14 @@ class MyProfile {
 
   factory MyProfile.fromJson(Map<String, dynamic> json) {
     final rawDob = json['dateOfBirth']?.toString().trim();
+    final rawProvider = json['authProvider']?.toString().trim();
     return MyProfile(
       id: (json['id'] as num?)?.toInt() ?? 0,
       fullName: (json['fullName'] ?? '').toString(),
       phone: (json['phone'] ?? '').toString(),
+      authProvider: rawProvider != null && rawProvider.isNotEmpty
+          ? rawProvider
+          : null,
       email: json['email']?.toString(),
       roleKey: (json['roleKey'] ?? 'PATIENT').toString(),
       roleName: (json['roleName'] ?? 'Bệnh nhân').toString(),

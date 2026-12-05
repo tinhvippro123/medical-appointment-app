@@ -56,12 +56,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test('maskPhoneNumber che đúng 4 chữ số giữa của SĐT 10 số và ẩn mã tạm mạng xã hội', () {
+  test('maskPhoneNumber che đúng 4 chữ số giữa của SĐT 10 số và hiển thị nhãn mạng xã hội khi SĐT rỗng', () {
     expect(maskPhoneNumber('0371234855'), '037****855');
     expect(maskPhoneNumber('0987654321'), '098****321');
-    expect(maskPhoneNumber('GG_8391024'), 'Tài khoản Google');
-    expect(maskPhoneNumber('FB_5127209'), 'Tài khoản Facebook');
-    expect(maskPhoneNumber('ZL_8391447'), 'Tài khoản Zalo');
+    expect(maskPhoneNumber('0987654321', authProvider: 'Google'), '098****321');
+    expect(maskPhoneNumber('', authProvider: 'Google'), 'Tài khoản Google');
+    expect(maskPhoneNumber('', authProvider: 'Facebook'), 'Tài khoản Facebook');
+    expect(maskPhoneNumber('', authProvider: 'Zalo'), 'Tài khoản Zalo');
+    expect(maskPhoneNumber(''), 'Chưa cập nhật');
   });
 
   testWidgets(

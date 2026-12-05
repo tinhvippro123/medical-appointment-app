@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:medical_appointment_app/core/network/api_client.dart';
 import 'package:medical_appointment_app/core/theme/app_theme.dart';
+import 'package:medical_appointment_app/helpers/session_helper.dart';
 import 'package:medical_appointment_app/models/auth_models.dart';
 import 'package:medical_appointment_app/repositories/auth_repository.dart';
 import 'package:medical_appointment_app/repositories/order_repository.dart';
@@ -38,7 +39,8 @@ String _fakePatientJwt() {
           jsonEncode({
             'sub': '12',
             'name': 'Lê Thanh Tính',
-            'phone': 'GG_8391024',
+            'phone': '',
+            'auth_provider': 'Google',
             'Role': 'PATIENT',
             'exp': exp,
           }),
@@ -136,6 +138,9 @@ void main() {
       expect(socialBody?['provider'], 'Google');
       expect(socialBody?['idToken'], 'real-google-id-token');
       expect(socialBody?['email'], 'lethanhtinh2004@gmail.com');
+      final session = await SessionHepler.getCurrentUser();
+      expect(session?.phone, '');
+      expect(session?.authProvider, 'Google');
       expect(find.byType(HomePage), findsOneWidget);
     },
   );
