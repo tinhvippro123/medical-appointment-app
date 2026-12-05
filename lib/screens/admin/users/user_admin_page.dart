@@ -416,7 +416,7 @@ class _UserAdminPageState extends State<UserAdminPage> {
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Đang hiển thị dữ liệu cache SQLite (mất kết nối máy chủ).',
+                      'Đang xem dữ liệu lưu tạm (ngoại tuyến).',
                       style: TextStyle(color: Color(0xff92400e)),
                     ),
                   ),
@@ -424,10 +424,11 @@ class _UserAdminPageState extends State<UserAdminPage> {
               ),
             ),
           Text(
-            'NGƯỜI DÙNG • ${paged?.totalCount ?? 0}',
+            'Danh sách người dùng (${paged?.totalCount ?? 0})',
             style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Color(0xff475569),
             ),
           ),
           const SizedBox(height: 12),
@@ -495,19 +496,22 @@ class _UserAdminPageState extends State<UserAdminPage> {
                         if (isSelf)
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
+                              horizontal: 7,
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xffe0e7ff),
-                              borderRadius: BorderRadius.circular(12),
+                              color: const Color(0xfff1f5f9),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: const Color(0xffcbd5e1),
+                              ),
                             ),
                             child: const Text(
                               'Bạn',
                               style: TextStyle(
                                 fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xff3730a3),
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xff475569),
                               ),
                             ),
                           ),
@@ -519,7 +523,7 @@ class _UserAdminPageState extends State<UserAdminPage> {
                           ? socialProviderLabel(user.phone)
                           : user.phone;
                       return user.email?.isNotEmpty == true
-                          ? '$phoneLabel • ${user.email}'
+                          ? '$phoneLabel - ${user.email}'
                           : phoneLabel;
                     }(), style: const TextStyle(color: AppColors.muted)),
                     const SizedBox(height: 8),
@@ -529,14 +533,19 @@ class _UserAdminPageState extends State<UserAdminPage> {
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
+                            horizontal: 8,
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
                             color: user.roleKey.toUpperCase() == 'ADMIN'
-                                ? const Color(0xffeef2ff)
-                                : AppColors.light,
-                            borderRadius: BorderRadius.circular(14),
+                                ? AppColors.light
+                                : const Color(0xfff8fafc),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: user.roleKey.toUpperCase() == 'ADMIN'
+                                  ? const Color(0xffbfdbfe)
+                                  : const Color(0xffe2e8f0),
+                            ),
                           ),
                           child: Text(
                             user.roleName.isNotEmpty
@@ -544,29 +553,34 @@ class _UserAdminPageState extends State<UserAdminPage> {
                                 : user.roleKey,
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: user.roleKey.toUpperCase() == 'ADMIN'
-                                  ? const Color(0xff4338ca)
-                                  : AppColors.primary,
+                                  ? AppColors.primary
+                                  : AppColors.text,
                             ),
                           ),
                         ),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
+                            horizontal: 8,
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
                             color: user.isActive
                                 ? const Color(0xffecfdf5)
                                 : const Color(0xfffef2f2),
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(
+                              color: user.isActive
+                                  ? const Color(0xffa7f3d0)
+                                  : const Color(0xfffecaca),
+                            ),
                           ),
                           child: Text(
                             user.isActive ? 'Hoạt động' : 'Đã khóa',
                             style: TextStyle(
                               fontSize: 12,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                               color: user.isActive
                                   ? const Color(0xff047857)
                                   : const Color(0xffdc2626),

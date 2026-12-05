@@ -204,7 +204,7 @@ class _RoleAdminPageState extends State<RoleAdminPage> {
                   SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Đang hiển thị dữ liệu cache SQLite (mất kết nối máy chủ).',
+                      'Đang xem dữ liệu lưu tạm (ngoại tuyến).',
                       style: TextStyle(color: Color(0xff92400e)),
                     ),
                   ),
@@ -212,10 +212,11 @@ class _RoleAdminPageState extends State<RoleAdminPage> {
               ),
             ),
           Text(
-            'VAI TRÒ HỆ THỐNG • ${items.length}',
+            'Danh sách vai trò (${items.length})',
             style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              color: AppColors.primary,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: Color(0xff475569),
             ),
           ),
           const SizedBox(height: 14),
@@ -276,19 +277,22 @@ class _RoleAdminPageState extends State<RoleAdminPage> {
                               if (role.isSystemRole)
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
+                                    horizontal: 7,
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xffe0e7ff),
-                                    borderRadius: BorderRadius.circular(12),
+                                    color: const Color(0xfff1f5f9),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: const Color(0xffcbd5e1),
+                                    ),
                                   ),
                                   child: const Text(
                                     'Mặc định',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color(0xff3730a3),
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xff475569),
                                     ),
                                   ),
                                 ),

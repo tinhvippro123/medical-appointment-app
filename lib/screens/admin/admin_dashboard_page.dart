@@ -245,28 +245,46 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     final name = _user?.fullName.isNotEmpty == true
         ? _user!.fullName
         : 'Quản trị viên';
-    final phone = _user?.phone.isNotEmpty == true ? _user!.phone : '—';
+    final phone = _user?.phone.isNotEmpty == true ? _user!.phone : '';
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Quản trị hệ thống',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Làm mới',
+            onPressed: _loadingStats ? null : _loadStats,
+            icon: _loadingStats
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: _loadStats,
         child: ListView(
           padding: EdgeInsets.zero,
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
-            _buildHeader(name, phone),
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 880),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _buildStatsStrip(),
+                      _buildAdminProfileCard(name, phone),
                       const SizedBox(height: 20),
                       const Text(
-                        'Quản lý danh mục',
+                        'Quản lý',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -274,6 +292,44 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                         ),
                       ),
                       const SizedBox(height: 10),
+                      _AdminPrimaryRowCard(
+                        icon: Icons.event_note_rounded,
+                        title: 'Lịch hẹn',
+                        caption: 'Đơn đặt lịch',
+                        onTap: () => _openModule(const AdminOrderPage()),
+                      ),
+                      const SizedBox(height: 12),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: _AdminModuleCard(
+                                icon: Icons.local_hospital_outlined,
+                                title: 'Chuyên khoa',
+                                caption: _departmentCount != null
+                                    ? '$_departmentCount chuyên khoa'
+                                    : 'Danh mục khoa khám',
+                                onTap: () =>
+                                    _openModule(const DepartmentAdminPage()),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _AdminModuleCard(
+                                icon: Icons.medical_information_outlined,
+                                title: 'Bác sĩ',
+                                caption: _doctorCount != null
+                                    ? '$_doctorCount bác sĩ'
+                                    : 'Hồ sơ & lịch khám',
+                                onTap: () =>
+                                    _openModule(const DoctorAdminPage()),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
                       IntrinsicHeight(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -304,57 +360,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: _AdminModuleCard(
-                                icon: Icons.local_hospital_outlined,
-                                title: 'Chuyên khoa',
-                                caption: _departmentCount != null
-                                    ? '$_departmentCount chuyên khoa'
-                                    : 'Danh mục khoa khám',
-                                onTap: () =>
-                                    _openModule(const DepartmentAdminPage()),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _AdminModuleCard(
-                                icon: Icons.medical_information_outlined,
-                                title: 'Bác sĩ',
-                                caption: _doctorCount != null
-                                    ? '$_doctorCount bác sĩ'
-                                    : 'Hồ sơ & phòng khám',
-                                onTap: () =>
-                                    _openModule(const DoctorAdminPage()),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: _AdminModuleCard(
-                                icon: Icons.event_note_rounded,
-                                title: 'Lịch hẹn',
-                                caption: 'Đơn đặt lịch',
-                                onTap: () =>
-                                    _openModule(const AdminOrderPage()),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            const Expanded(child: SizedBox()),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 22),
                       const Text(
                         'Tài khoản',
                         style: TextStyle(
@@ -368,8 +374,8 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                         clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: const Color(0xffdfedf8)),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xffe2e8f0)),
                         ),
                         child: Column(
                           children: [
@@ -400,7 +406,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       ),
                       const SizedBox(height: 16),
                       SizedBox(
-                        height: 52,
+                        height: 48,
                         child: OutlinedButton.icon(
                           onPressed: _loggingOut ? null : _logout,
                           style: OutlinedButton.styleFrom(
@@ -408,7 +414,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                             foregroundColor: const Color(0xffdc2626),
                             side: const BorderSide(color: Color(0xfffecaca)),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
                           icon: _loggingOut
@@ -425,16 +431,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                             'Đăng xuất',
                             style: TextStyle(
                               fontSize: 15,
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 20),
-                      const Text(
-                        'Y tế Hiệp Phước • Quản trị viên',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12, color: AppColors.muted),
                       ),
                     ],
                   ),
@@ -447,213 +447,120 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     );
   }
 
-  Widget _buildHeader(String name, String phone) {
+  Widget _buildAdminProfileCard(String name, String phone) {
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xffe2e8f0)),
       ),
-      child: Stack(
+      child: Row(
         children: [
-          const Positioned(
-            right: 54,
-            top: 16,
-            child: Icon(Icons.add_rounded, size: 36, color: Color(0x187fffff)),
+          Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: AppColors.light,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const CommunityLogo(size: 30),
           ),
-          const Positioned(
-            right: 22,
-            bottom: 18,
-            child: Icon(Icons.add_rounded, size: 22, color: Color(0x147fffff)),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 12, 12, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const CommunityLogo(size: 30),
-                      ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'QUẢN TRỊ HỆ THỐNG',
-                              style: TextStyle(
-                                color: Color(0xffd6ebff),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.6,
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'Y tế Hiệp Phước',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Làm mới',
-                        onPressed: _loadingStats ? null : _loadStats,
-                        icon: _loadingStats
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Icon(
-                                Icons.refresh_rounded,
-                                color: Colors.white,
-                              ),
-                      ),
-                    ],
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.text,
                   ),
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.person_outline_rounded,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            '$name • $phone',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Text(
-                            'ADMIN',
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  phone.isNotEmpty ? phone : 'Quản trị viên',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
-
-  Widget _buildStatsStrip() {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xffdfedf8)),
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            Expanded(
-              child: _StatColumn(
-                label: 'Người dùng',
-                value: _userCount?.toString() ?? '—',
-              ),
-            ),
-            const VerticalDivider(width: 1, color: Color(0xffeaf1f8)),
-            Expanded(
-              child: _StatColumn(
-                label: 'Vai trò',
-                value: _roleCount?.toString() ?? '—',
-              ),
-            ),
-            const VerticalDivider(width: 1, color: Color(0xffeaf1f8)),
-            Expanded(
-              child: _StatColumn(
-                label: 'Chuyên khoa',
-                value: _departmentCount?.toString() ?? '—',
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
-class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.label, required this.value});
+class _AdminPrimaryRowCard extends StatelessWidget {
+  const _AdminPrimaryRowCard({
+    required this.icon,
+    required this.title,
+    required this.caption,
+    required this.onTap,
+  });
 
-  final String label;
-  final String value;
+  final IconData icon;
+  final String title;
+  final String caption;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w800,
-            color: AppColors.primary,
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xffe2e8f0)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.light,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 22, color: AppColors.primary),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.text,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      caption,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: Color(0xff94a3b8)),
+            ],
           ),
         ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 12, color: AppColors.muted),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -674,14 +581,14 @@ class _ActionRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: AppColors.light,
-                borderRadius: BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: Icon(icon, size: 20, color: AppColors.primary),
             ),
@@ -723,8 +630,8 @@ class _AdminModuleCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xffdfedf8)),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xffe2e8f0)),
       ),
       child: InkWell(
         onTap: onTap,
@@ -737,12 +644,12 @@ class _AdminModuleCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(10),
+                    padding: const EdgeInsets.all(9),
                     decoration: BoxDecoration(
                       color: AppColors.light,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(icon, size: 22, color: AppColors.primary),
+                    child: Icon(icon, size: 21, color: AppColors.primary),
                   ),
                   const Icon(
                     Icons.chevron_right_rounded,
@@ -751,7 +658,7 @@ class _AdminModuleCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
               Text(
                 title,
                 maxLines: 1,
@@ -762,12 +669,12 @@ class _AdminModuleCard extends StatelessWidget {
                   color: AppColors.text,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               Text(
                 caption,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
               ),
             ],
           ),

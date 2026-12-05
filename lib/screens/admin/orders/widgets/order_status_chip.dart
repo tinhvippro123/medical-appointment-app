@@ -82,7 +82,7 @@ class OrderStatusChip extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: style.backgroundColor,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: style.borderColor),
       ),
       child: Row(

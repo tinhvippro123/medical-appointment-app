@@ -135,10 +135,11 @@ class _DepartmentAdminPageState extends State<DepartmentAdminPage> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
                   Text(
-                    'CHUYÊN KHOA • ${items.length}',
+                    'Danh sách chuyên khoa (${items.length})',
                     style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xff1677e8),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xff475569),
                     ),
                   ),
                   const SizedBox(height: 16),
