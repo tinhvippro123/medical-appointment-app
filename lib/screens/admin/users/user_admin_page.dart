@@ -528,8 +528,9 @@ class _UserAdminPageState extends State<UserAdminPage> {
                     }(), style: const TextStyle(color: AppColors.muted)),
                     const SizedBox(height: 8),
                     Wrap(
-                      spacing: 8,
+                      spacing: 10,
                       runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -560,31 +561,14 @@ class _UserAdminPageState extends State<UserAdminPage> {
                             ),
                           ),
                         ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
+                        Text(
+                          user.isActive ? 'Hoạt động' : 'Đã khóa',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
                             color: user.isActive
-                                ? const Color(0xffecfdf5)
-                                : const Color(0xfffef2f2),
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(
-                              color: user.isActive
-                                  ? const Color(0xffa7f3d0)
-                                  : const Color(0xfffecaca),
-                            ),
-                          ),
-                          child: Text(
-                            user.isActive ? 'Hoạt động' : 'Đã khóa',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: user.isActive
-                                  ? const Color(0xff047857)
-                                  : const Color(0xffdc2626),
-                            ),
+                                ? Colors.green.shade700
+                                : Colors.red.shade700,
                           ),
                         ),
                       ],
