@@ -112,12 +112,40 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                     textInputAction: TextInputAction.search,
                     onSubmitted: (_) => _applySearch(),
                     onChanged: (_) => setState(() {}),
+                    style: const TextStyle(fontSize: 14, color: AppColors.text),
                     decoration: InputDecoration(
                       hintText: 'Tìm mã đơn (#9), bác sĩ, chuyên khoa...',
-                      prefixIcon: const Icon(Icons.search_rounded),
+                      hintStyle: const TextStyle(
+                        fontSize: 13.5,
+                        color: AppColors.muted,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        size: 20,
+                        color: AppColors.muted,
+                      ),
                       isDense: true,
                       filled: true,
                       fillColor: Colors.white,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 11,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xffdfedf8)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Color(0xffdfedf8)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 1.3,
+                        ),
+                      ),
                       suffixIcon: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -157,6 +185,23 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                               label: Text(label),
                               selected: _selectedStatus == code,
                               onSelected: (_) => _selectStatus(code),
+                              backgroundColor: Colors.white,
+                              selectedColor: AppColors.light,
+                              showCheckmark: false,
+                              labelStyle: TextStyle(
+                                fontSize: 13,
+                                fontWeight: _selectedStatus == code
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: _selectedStatus == code
+                                    ? AppColors.primary
+                                    : AppColors.text,
+                              ),
+                              side: BorderSide(
+                                color: _selectedStatus == code
+                                    ? AppColors.primary
+                                    : const Color(0xffcbd5e1),
+                              ),
                             ),
                           ),
                       ],
@@ -201,26 +246,15 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                     children: [
                       for (final order in result.items)
                         Card(
+                          elevation: 0,
                           color: Colors.white,
-                          child: ListTile(
-                            title: Text(
-                              'Đơn #${order.id} · ${order.createdAtFormatted}',
-                            ),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  OrderStatusChip(status: order.status),
-                                  _PaymentStatusBadge(order: order),
-                                  Text('${order.appointmentCount} lịch hẹn'),
-                                  Text(order.totalAmountFormatted),
-                                ],
-                              ),
-                            ),
-                            trailing: const Icon(Icons.chevron_right),
+                          margin: const EdgeInsets.only(bottom: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            side: const BorderSide(color: Color(0xffe2e8f0)),
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
                             onTap: () async {
                               final updated = await Navigator.of(context)
                                   .push<bool>(
@@ -235,6 +269,102 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                                 _loadPage(_currentPage);
                               }
                             },
+                            child: Padding(
+                              padding: const EdgeInsets.all(14),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Đơn #${order.id}',
+                                              style: const TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.text,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              order.createdAtFormatted,
+                                              style: const TextStyle(
+                                                fontSize: 12.5,
+                                                color: AppColors.muted,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      OrderStatusChip(
+                                        status: order.status,
+                                        compact: true,
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 10),
+                                  const Divider(
+                                    height: 1,
+                                    color: Color(0xffeef2f6),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              '${order.paymentStatusLabel} - ${order.paymentMethodLabel}',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w600,
+                                                color: order.isPaid
+                                                    ? Colors.green.shade700
+                                                    : AppColors.muted,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              '${order.appointmentCount} lịch hẹn',
+                                              style: const TextStyle(
+                                                fontSize: 12.5,
+                                                color: AppColors.muted,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        order.totalAmountFormatted,
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.primary,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 2),
+                                      const Icon(
+                                        Icons.chevron_right_rounded,
+                                        size: 20,
+                                        color: Color(0xff94a3b8),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       if (result.hasPreviousPage || result.hasNextPage)
@@ -266,38 +396,6 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
       ),
     ),
   );
-  }
-}
-
-class _PaymentStatusBadge extends StatelessWidget {
-  const _PaymentStatusBadge({required this.order});
-
-  final Order order;
-
-  @override
-  Widget build(BuildContext context) {
-    final isPaid = order.isPaid;
-    final bgColor = isPaid ? const Color(0xffdcfce7) : const Color(0xfff1f5f9);
-    final fgColor = isPaid ? const Color(0xff15803d) : const Color(0xff475569);
-    final borderColor = isPaid
-        ? const Color(0xffbbf7d0)
-        : const Color(0xffe2e8f0);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: borderColor),
-      ),
-      child: Text(
-        '${order.paymentStatusLabel} · ${order.paymentMethodLabel}',
-        style: TextStyle(
-          fontSize: 11.5,
-          fontWeight: FontWeight.w600,
-          color: fgColor,
-        ),
-      ),
-    );
   }
 }
 
