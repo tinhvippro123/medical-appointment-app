@@ -95,121 +95,125 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     final hasFilter = _appliedSearch.isNotEmpty || _selectedStatus != null;
 
     return ColoredBox(
-      color: Colors.transparent,
+      color: const Color(0xfff4f7fb),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextField(
-                    key: const ValueKey('patient-order-search-field'),
-                    controller: _searchController,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => _applySearch(),
-                    onChanged: (_) => setState(() {}),
-                    style: const TextStyle(fontSize: 14, color: AppColors.text),
-                    decoration: InputDecoration(
-                      hintText: 'Tìm mã đơn (#9), bác sĩ, chuyên khoa...',
-                      hintStyle: const TextStyle(
-                        fontSize: 13.5,
-                        color: AppColors.muted,
-                      ),
-                      prefixIcon: const Icon(
-                        Icons.search_rounded,
-                        size: 20,
-                        color: AppColors.muted,
-                      ),
-                      isDense: true,
-                      filled: true,
-                      fillColor: Colors.white,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 11,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xffdfedf8)),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xffdfedf8)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(
-                          color: AppColors.primary,
-                          width: 1.3,
+          child: Column(
+            children: [
+              Container(
+                color: Colors.white,
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      key: const ValueKey('patient-order-search-field'),
+                      controller: _searchController,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (_) => _applySearch(),
+                      onChanged: (_) => setState(() {}),
+                      style: const TextStyle(fontSize: 14, color: AppColors.text),
+                      decoration: InputDecoration(
+                        hintText: 'Tìm mã đơn (#9), bác sĩ, chuyên khoa...',
+                        hintStyle: const TextStyle(
+                          fontSize: 13.5,
+                          color: AppColors.muted,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          size: 20,
+                          color: AppColors.muted,
+                        ),
+                        isDense: true,
+                        filled: true,
+                        fillColor: const Color(0xfff3f5f8),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 11,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                            color: Color(0xff0b57d0),
+                            width: 1.3,
+                          ),
+                        ),
+                        suffixIcon: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_searchController.text.isNotEmpty)
+                              IconButton(
+                                key: const ValueKey(
+                                  'patient-order-search-clear',
+                                ),
+                                tooltip: 'Xóa tìm kiếm',
+                                onPressed: _clearSearch,
+                                icon: const Icon(Icons.close_rounded, size: 18),
+                              ),
+                            IconButton(
+                              key: const ValueKey('patient-order-search-btn'),
+                              tooltip: 'Tìm đơn khám',
+                              onPressed: _applySearch,
+                              icon: const Icon(
+                                Icons.arrow_forward_rounded,
+                                color: Color(0xff0b57d0),
+                                size: 20,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      suffixIcon: Row(
-                        mainAxisSize: MainAxisSize.min,
+                    ),
+                    const SizedBox(height: 10),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
                         children: [
-                          if (_searchController.text.isNotEmpty)
-                            IconButton(
-                              key: const ValueKey('patient-order-search-clear'),
-                              tooltip: 'Xóa tìm kiếm',
-                              onPressed: _clearSearch,
-                              icon: const Icon(Icons.close_rounded, size: 18),
+                          for (final (code, label) in _statusFilters)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                key: ValueKey(
+                                  'patient-order-status-${code ?? 'ALL'}',
+                                ),
+                                label: Text(label),
+                                selected: _selectedStatus == code,
+                                onSelected: (_) => _selectStatus(code),
+                                backgroundColor: const Color(0xfff1f5f9),
+                                selectedColor: const Color(0xff0b57d0),
+                                showCheckmark: false,
+                                side: BorderSide.none,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                labelStyle: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: _selectedStatus == code
+                                      ? Colors.white
+                                      : const Color(0xff475569),
+                                ),
+                              ),
                             ),
-                          IconButton(
-                            key: const ValueKey('patient-order-search-btn'),
-                            tooltip: 'Tìm đơn khám',
-                            onPressed: _applySearch,
-                            icon: const Icon(
-                              Icons.arrow_forward_rounded,
-                              color: AppColors.primary,
-                              size: 20,
-                            ),
-                          ),
                         ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      children: [
-                        for (final (code, label) in _statusFilters)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              key: ValueKey(
-                                'patient-order-status-${code ?? 'ALL'}',
-                              ),
-                              label: Text(label),
-                              selected: _selectedStatus == code,
-                              onSelected: (_) => _selectStatus(code),
-                              backgroundColor: Colors.white,
-                              selectedColor: AppColors.light,
-                              showCheckmark: false,
-                              labelStyle: TextStyle(
-                                fontSize: 13,
-                                fontWeight: _selectedStatus == code
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                                color: _selectedStatus == code
-                                    ? AppColors.primary
-                                    : AppColors.text,
-                              ),
-                              side: BorderSide(
-                                color: _selectedStatus == code
-                                    ? AppColors.primary
-                                    : const Color(0xffcbd5e1),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
             Expanded(
               child: FutureBuilder<PagedResult<Order>>(
                 future: _orders,
@@ -232,17 +236,49 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                     return Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Text(
-                          hasFilter
-                              ? 'Không tìm thấy đơn đặt khám phù hợp.'
-                              : 'Bạn chưa có lịch hẹn nào.',
-                          textAlign: TextAlign.center,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 84,
+                              height: 84,
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.description_outlined,
+                                size: 38,
+                                color: Color(0xffcbd5e1),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'Không có dữ liệu',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.text,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              hasFilter
+                                  ? 'Không tìm thấy đơn đặt khám phù hợp.'
+                                  : 'Bạn chưa có lịch hẹn nào.',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     );
                   }
                   return ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                     children: [
                       for (final order in result.items)
                         Card(
