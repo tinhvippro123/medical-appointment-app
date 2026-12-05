@@ -22,7 +22,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets(
-    'Trang chủ hiển thị Chuyên khoa khám và Đội ngũ bác sĩ mới có phân trang',
+    'Trang chủ hiển thị Chuyên khoa khám và Đội ngũ bác sĩ có phân trang',
     (tester) async {
       Department? tappedDepartment;
       int? tappedDoctorId;
@@ -143,9 +143,8 @@ void main() {
 
       final doctor1 = find.byKey(const ValueKey('home-doctor-card-11'));
       await tester.ensureVisible(doctor1);
-      expect(find.text('Đội ngũ bác sĩ mới'), findsOneWidget);
+      expect(find.text('Đội ngũ bác sĩ'), findsOneWidget);
       expect(find.text('BS.CKI Nguyễn Văn Mới 1'), findsOneWidget);
-      expect(find.text('Hiển thị 1 / 2 bác sĩ'), findsOneWidget);
 
       final loadMore = find.byKey(const ValueKey('home-doctors-load-more-btn'));
       await tester.ensureVisible(loadMore);
@@ -153,7 +152,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('ThS.BS Trần Thị Mới 2'), findsOneWidget);
-      expect(find.text('Hiển thị 2 / 2 bác sĩ'), findsOneWidget);
       expect(loadMore, findsNothing);
 
       final doctor2 = find.byKey(const ValueKey('home-doctor-card-12'));

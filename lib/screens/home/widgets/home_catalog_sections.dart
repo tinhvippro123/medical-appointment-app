@@ -38,7 +38,6 @@ class _HomeCatalogSectionsState extends State<HomeCatalogSections> {
   bool _loadingMoreDoctors = false;
   bool _doctorsFailed = false;
   int _doctorPage = 1;
-  int _doctorTotalCount = 0;
   bool _hasMoreDoctors = false;
 
   @override
@@ -92,7 +91,6 @@ class _HomeCatalogSectionsState extends State<HomeCatalogSections> {
       if (!mounted) return;
       setState(() {
         _doctorPage = paged.page;
-        _doctorTotalCount = paged.totalCount;
         _hasMoreDoctors = paged.hasNextPage;
         _doctors = reset ? paged.items : [..._doctors, ...paged.items];
         _loadingDoctors = false;
@@ -126,7 +124,7 @@ class _HomeCatalogSectionsState extends State<HomeCatalogSections> {
           _buildDepartmentsBody(),
           const SizedBox(height: 24),
           _SectionHeader(
-            title: 'Đội ngũ bác sĩ mới',
+            title: 'Đội ngũ bác sĩ',
             actionLabel: 'Xem tất cả',
             onAction: () => Navigator.of(context).pushNamed('/doctors'),
           ),
@@ -201,7 +199,7 @@ class _HomeCatalogSectionsState extends State<HomeCatalogSections> {
 
     if (_doctorsFailed && _doctors.isEmpty) {
       return _CompactRetryCard(
-        message: 'Chưa tải được danh sách bác sĩ mới nhất.',
+        message: 'Chưa tải được danh sách bác sĩ.',
         onRetry: () => _loadDoctors(reset: true),
       );
     }
@@ -223,14 +221,8 @@ class _HomeCatalogSectionsState extends State<HomeCatalogSections> {
             ).pushNamed('/doctors/detail', arguments: _doctors[i].id),
           ),
         ],
-        const SizedBox(height: 12),
-        Text(
-          'Hiển thị ${_doctors.length} / $_doctorTotalCount bác sĩ',
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
-        ),
         if (_hasMoreDoctors) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           OutlinedButton.icon(
             key: const ValueKey('home-doctors-load-more-btn'),
             onPressed: _loadingMoreDoctors
