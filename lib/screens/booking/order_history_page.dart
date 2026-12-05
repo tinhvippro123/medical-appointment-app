@@ -4,17 +4,25 @@ import '../../core/network/api_exception.dart';
 import '../../core/theme/app_theme.dart';
 import '../../models/order.dart';
 import '../../models/paged_result.dart';
+import '../../models/patient_profile.dart';
 import '../../models/payment_models.dart';
 import '../../repositories/order_repository.dart';
+import '../../repositories/patient_profile_repository.dart';
 import '../../repositories/payment_repository.dart';
 import '../admin/orders/widgets/order_status_chip.dart';
 import '../payment/online_payment_page.dart';
 import 'widgets/appointment_ticket.dart';
+import 'widgets/order_filter_dialog.dart';
 
 class OrderHistoryPage extends StatefulWidget {
-  const OrderHistoryPage({super.key, this.repository});
+  const OrderHistoryPage({
+    super.key,
+    this.repository,
+    this.patientProfileRepository,
+  });
 
   final OrderRepository? repository;
+  final PatientProfileRepository? patientProfileRepository;
 
   @override
   State<OrderHistoryPage> createState() => _OrderHistoryPageState();
@@ -30,10 +38,14 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
   ];
 
   late final _repository = widget.repository ?? OrderRepository();
+  late final _profileRepository =
+      widget.patientProfileRepository ?? PatientProfileRepository();
   final TextEditingController _searchController = TextEditingController();
 
   String _appliedSearch = '';
   String? _selectedStatus;
+  OrderFilterValues _filter = const OrderFilterValues();
+  List<PatientProfile>? _cachedProfiles;
   int _currentPage = 1;
 
   late Future<PagedResult<Order>> _orders = _repository.list();
@@ -44,14 +56,20 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     super.dispose();
   }
 
+  Future<PagedResult<Order>> _fetchOrders(int page) => _repository.list(
+    page: page,
+    search: _appliedSearch,
+    status: _selectedStatus,
+    patientProfileId: _filter.patientProfileId,
+    fromDate: _filter.fromDate,
+    toDate: _filter.toDate,
+    sort: _filter.sort == 'oldest' ? 'oldest' : null,
+  );
+
   void _loadPage(int page) {
     setState(() {
       _currentPage = page;
-      _orders = _repository.list(
-        page: page,
-        search: _appliedSearch,
-        status: _selectedStatus,
-      );
+      _orders = _fetchOrders(page);
     });
   }
 
@@ -60,11 +78,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     setState(() {
       _currentPage = 1;
       _appliedSearch = _searchController.text.trim();
-      _orders = _repository.list(
-        page: 1,
-        search: _appliedSearch,
-        status: _selectedStatus,
-      );
+      _orders = _fetchOrders(1);
     });
   }
 
@@ -73,7 +87,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     setState(() {
       _currentPage = 1;
       _appliedSearch = '';
-      _orders = _repository.list(page: 1, status: _selectedStatus);
+      _orders = _fetchOrders(1);
     });
   }
 
@@ -82,17 +96,92 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
     setState(() {
       _currentPage = 1;
       _selectedStatus = status;
-      _orders = _repository.list(
-        page: 1,
-        search: _appliedSearch,
-        status: _selectedStatus,
-      );
+      _orders = _fetchOrders(1);
     });
+  }
+
+  Future<List<PatientProfile>> _loadProfilesForFilter() async {
+    final profiles = await _profileRepository.list();
+    _cachedProfiles = profiles;
+    return profiles;
+  }
+
+  Future<void> _openFilterDialog() async {
+    FocusScope.of(context).unfocus();
+    final updated = await showDialog<OrderFilterValues>(
+      context: context,
+      builder: (_) => OrderFilterDialog(
+        initialValues: _filter,
+        initialProfiles: _cachedProfiles,
+        loadProfiles: _loadProfilesForFilter,
+      ),
+    );
+    if (updated == null || !mounted) return;
+    setState(() {
+      _filter = updated;
+      _currentPage = 1;
+      _orders = _fetchOrders(1);
+    });
+  }
+
+  void _clearDialogFilters() {
+    setState(() {
+      _filter = const OrderFilterValues();
+      _currentPage = 1;
+      _orders = _fetchOrders(1);
+    });
+  }
+
+  Widget _buildActiveFiltersBar() {
+    final parts = <String>[
+      if (_filter.patientProfileName != null) _filter.patientProfileName!,
+      if (_filter.fromDate != null && _filter.toDate != null)
+        '${OrderFilterDialog.formatDisplayDate(_filter.fromDate!)} - ${OrderFilterDialog.formatDisplayDate(_filter.toDate!)}'
+      else if (_filter.fromDate != null)
+        'Từ ${OrderFilterDialog.formatDisplayDate(_filter.fromDate!)}'
+      else if (_filter.toDate != null)
+        'Đến ${OrderFilterDialog.formatDisplayDate(_filter.toDate!)}',
+      if (_filter.sort == 'oldest') 'Cũ nhất',
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Đang lọc: ${parts.join(', ')}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12.5,
+                color: Color(0xff0b57d0),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          TextButton(
+            key: const ValueKey('patient-order-clear-filters-btn'),
+            onPressed: _clearDialogFilters,
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('Xóa lọc', style: TextStyle(fontSize: 12.5)),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final hasFilter = _appliedSearch.isNotEmpty || _selectedStatus != null;
+    final hasFilter =
+        _appliedSearch.isNotEmpty ||
+        _selectedStatus != null ||
+        _filter.hasAny;
+    final filterCount = _filter.activeCount;
 
     return ColoredBox(
       color: const Color(0xfff4f7fb),
@@ -107,71 +196,116 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TextField(
-                      key: const ValueKey('patient-order-search-field'),
-                      controller: _searchController,
-                      textInputAction: TextInputAction.search,
-                      onSubmitted: (_) => _applySearch(),
-                      onChanged: (_) => setState(() {}),
-                      style: const TextStyle(fontSize: 14, color: AppColors.text),
-                      decoration: InputDecoration(
-                        hintText: 'Tìm mã đơn (#9), bác sĩ, chuyên khoa...',
-                        hintStyle: const TextStyle(
-                          fontSize: 13.5,
-                          color: AppColors.muted,
-                        ),
-                        prefixIcon: const Icon(
-                          Icons.search_rounded,
-                          size: 20,
-                          color: AppColors.muted,
-                        ),
-                        isDense: true,
-                        filled: true,
-                        fillColor: const Color(0xfff3f5f8),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 11,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: Color(0xff0b57d0),
-                            width: 1.3,
-                          ),
-                        ),
-                        suffixIcon: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (_searchController.text.isNotEmpty)
-                              IconButton(
-                                key: const ValueKey(
-                                  'patient-order-search-clear',
-                                ),
-                                tooltip: 'Xóa tìm kiếm',
-                                onPressed: _clearSearch,
-                                icon: const Icon(Icons.close_rounded, size: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: const ValueKey('patient-order-search-field'),
+                            controller: _searchController,
+                            textInputAction: TextInputAction.search,
+                            onSubmitted: (_) => _applySearch(),
+                            onChanged: (_) => setState(() {}),
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppColors.text,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Tìm mã đơn (#9), bác sĩ, chuyên khoa...',
+                              hintStyle: const TextStyle(
+                                fontSize: 13.5,
+                                color: AppColors.muted,
                               ),
-                            IconButton(
-                              key: const ValueKey('patient-order-search-btn'),
-                              tooltip: 'Tìm đơn khám',
-                              onPressed: _applySearch,
-                              icon: const Icon(
-                                Icons.arrow_forward_rounded,
-                                color: Color(0xff0b57d0),
+                              prefixIcon: const Icon(
+                                Icons.search_rounded,
                                 size: 20,
+                                color: AppColors.muted,
+                              ),
+                              isDense: true,
+                              filled: true,
+                              fillColor: const Color(0xfff3f5f8),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 11,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color: Color(0xff0b57d0),
+                                  width: 1.3,
+                                ),
+                              ),
+                              suffixIcon: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (_searchController.text.isNotEmpty)
+                                    IconButton(
+                                      key: const ValueKey(
+                                        'patient-order-search-clear',
+                                      ),
+                                      tooltip: 'Xóa tìm kiếm',
+                                      onPressed: _clearSearch,
+                                      icon: const Icon(
+                                        Icons.close_rounded,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  IconButton(
+                                    key: const ValueKey(
+                                      'patient-order-search-btn',
+                                    ),
+                                    tooltip: 'Tìm đơn khám',
+                                    onPressed: _applySearch,
+                                    icon: const Icon(
+                                      Icons.arrow_forward_rounded,
+                                      color: Color(0xff0b57d0),
+                                      size: 20,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        OutlinedButton.icon(
+                          key: const ValueKey('patient-order-filter-btn'),
+                          onPressed: _openFilterDialog,
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: filterCount > 0
+                                ? const Color(0xffeef5ff)
+                                : const Color(0xfff8fafc),
+                            foregroundColor: const Color(0xff0b57d0),
+                            side: BorderSide(
+                              color: filterCount > 0
+                                  ? const Color(0xff0b57d0)
+                                  : const Color(0xffbfdbfe),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                          ),
+                          icon: const Icon(Icons.filter_list_rounded, size: 18),
+                          label: Text(
+                            filterCount > 0 ? 'Lọc ($filterCount)' : 'Lọc',
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 10),
                     SingleChildScrollView(
@@ -211,6 +345,7 @@ class _OrderHistoryPageState extends State<OrderHistoryPage> {
                         ],
                       ),
                     ),
+                    if (_filter.hasAny) _buildActiveFiltersBar(),
                   ],
                 ),
               ),

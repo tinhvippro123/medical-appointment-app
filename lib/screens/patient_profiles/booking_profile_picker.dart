@@ -9,7 +9,6 @@ class BookingProfilePicker extends StatelessWidget {
     required this.profiles,
     required this.selectedId,
     required this.onAdd,
-    required this.onSelect,
     required this.onOpen,
     this.status,
   });
@@ -17,7 +16,6 @@ class BookingProfilePicker extends StatelessWidget {
   final List<PatientProfile> profiles;
   final int? selectedId;
   final VoidCallback? onAdd;
-  final ValueChanged<PatientProfile> onSelect;
   final ValueChanged<PatientProfile> onOpen;
   final Widget? status;
 
@@ -51,88 +49,18 @@ class BookingProfilePicker extends StatelessWidget {
               status!
             else if (profiles.isEmpty)
               const Text('Bạn chưa có hồ sơ bệnh nhân.')
-            else ...[
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final profile in profiles)
-                      _ProfileAvatar(
-                        profile: profile,
-                        selected: selectedId == profile.id,
-                        onTap: () => onSelect(profile),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
+            else
               for (final profile in profiles)
                 _ProfileTile(
                   profile: profile,
                   selected: selectedId == profile.id,
                   onTap: () => onOpen(profile),
                 ),
-            ],
           ],
         ),
       ),
     ),
   );
-}
-
-class _ProfileAvatar extends StatelessWidget {
-  const _ProfileAvatar({
-    required this.profile,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final PatientProfile profile;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final name = profile.fullName.trim();
-    final shortName = name.isEmpty ? 'Hồ sơ' : name.split(' ').last;
-    return Semantics(
-      selected: selected,
-      label: profile.fullName,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: SizedBox(
-          width: 88,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-            child: Column(
-              children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: selected
-                      ? AppColors.primary
-                      : AppColors.light,
-                  child: CircleAvatar(
-                    radius: 25,
-                    backgroundColor: selected ? AppColors.light : Colors.white,
-                    foregroundColor: AppColors.dark,
-                    child: const Icon(Icons.person_outline, size: 27),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(shortName, maxLines: 2, textAlign: TextAlign.center),
-                Text(
-                  '#${profile.id}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _ProfileTile extends StatelessWidget {

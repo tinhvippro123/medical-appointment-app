@@ -9,6 +9,7 @@ import 'package:medical_appointment_app/core/theme/app_theme.dart';
 import 'package:medical_appointment_app/models/auth_models.dart';
 import 'package:medical_appointment_app/repositories/auth_repository.dart';
 import 'package:medical_appointment_app/repositories/order_repository.dart';
+import 'package:medical_appointment_app/repositories/patient_profile_repository.dart';
 import 'package:medical_appointment_app/screens/auth/login_page.dart';
 import 'package:medical_appointment_app/screens/booking/order_history_page.dart';
 import 'package:medical_appointment_app/screens/home/home_page.dart';
@@ -227,5 +228,103 @@ void main() {
     expect(queryHistory.last['search'], 'Minh Anh');
     expect(find.textContaining('Đơn #10'), findsNothing);
     expect(find.textContaining('Đơn #25'), findsOneWidget);
+  });
+
+  testWidgets('Bộ lọc tìm kiếm trong OrderHistoryPage lọc theo hồ sơ và sắp xếp', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    final queryHistory = <Map<String, String>>[];
+    final client = MockClient((req) async {
+      if (req.url.path == '/api/patient-profiles') {
+        return _json([
+          {
+            'id': 2,
+            'fullName': 'Nguyễn Minh An',
+            'relationship': 'Bản thân',
+            'gender': 'Nam',
+          },
+          {
+            'id': 3,
+            'fullName': 'Nguyễn Minh Triết',
+            'relationship': 'Con',
+            'gender': 'Nam',
+          },
+        ]);
+      }
+      if (req.url.path == '/api/orders') {
+        queryHistory.add(req.url.queryParameters);
+        return _json({
+          'items': [
+            {
+              'id': 11,
+              'createdAt': '2026-11-25T08:00:00Z',
+              'totalAmount': 150000,
+              'paymentStatus': 'Paid',
+              'paymentMethod': 'VNPay',
+              'status': 'Confirmed',
+              'totalItems': 1,
+            },
+          ],
+          'totalCount': 1,
+          'page': 1,
+          'pageSize': 10,
+        });
+      }
+      return _json({}, statusCode: 404);
+    });
+
+    final apiClient = ApiClient(
+      client: client,
+      baseUrl: 'http://test.api',
+      tokenProvider: () async => 'jwt',
+    );
+    final orderRepo = OrderRepository(apiClient: apiClient);
+    final profileRepo = PatientProfileRepository(apiClient: apiClient);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: OrderHistoryPage(
+            repository: orderRepo,
+            patientProfileRepository: profileRepo,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('patient-order-filter-btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bộ lọc tìm kiếm'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('order-filter-profile-btn')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nguyễn Minh Triết'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('order-filter-sort-btn')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cũ nhất'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('order-filter-apply-btn')));
+    await tester.pumpAndSettle();
+
+    expect(queryHistory.last['patientProfileId'], '3');
+    expect(queryHistory.last['sort'], 'oldest');
+    expect(find.text('Lọc (2)'), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const ValueKey('patient-order-clear-filters-btn')),
+    );
+    await tester.pumpAndSettle();
+    expect(queryHistory.last['patientProfileId'], isNull);
+    expect(queryHistory.last['sort'], isNull);
+    expect(find.text('Lọc'), findsOneWidget);
   });
 }

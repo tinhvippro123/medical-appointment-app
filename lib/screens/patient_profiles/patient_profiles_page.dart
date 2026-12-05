@@ -185,7 +185,6 @@ class _PatientProfilesPageState extends State<PatientProfilesPage> {
         selectedId: _selected?.id,
         status: status,
         onAdd: status == null ? _openForm : null,
-        onSelect: (profile) => setState(() => _selected = profile),
         onOpen: (profile) {
           setState(() => _selected = profile);
           Navigator.of(context).pushNamed('/departments', arguments: profile);

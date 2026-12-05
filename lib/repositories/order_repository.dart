@@ -32,13 +32,21 @@ class OrderRepository {
     return Order.fromJson(data as Map<String, dynamic>);
   }
 
+  static String _formatDateParam(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
   Future<PagedResult<Order>> list({
     int page = 1,
     String? search,
     String? status,
+    int? patientProfileId,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? sort,
   }) async {
     final trimmedSearch = search?.trim();
     final trimmedStatus = status?.trim();
+    final trimmedSort = sort?.trim();
     final data = await _api.get(
       '/api/orders',
       queryParameters: {
@@ -48,6 +56,10 @@ class OrderRepository {
           'search': trimmedSearch,
         if (trimmedStatus != null && trimmedStatus.isNotEmpty)
           'status': trimmedStatus,
+        'patientProfileId': ?patientProfileId,
+        if (fromDate != null) 'fromDate': _formatDateParam(fromDate),
+        if (toDate != null) 'toDate': _formatDateParam(toDate),
+        if (trimmedSort != null && trimmedSort.isNotEmpty) 'sort': trimmedSort,
       },
     );
     return PagedResult<Order>.fromJson(

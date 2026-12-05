@@ -49,8 +49,6 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Châu'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text(relative.fullName));
     await tester.pumpAndSettle();
     expect(find.text('Chọn chuyên khoa'), findsOneWidget);
