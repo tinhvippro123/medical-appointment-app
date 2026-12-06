@@ -24,13 +24,12 @@ lib/
 └── main.dart       # Khởi tạo ứng dụng và định tuyến
 ```
 
-## Chạy ứng dụng & Kiểm thử
+## Chạy ứng dụng
 
 ```bash
 flutter pub get
 flutter run
 flutter analyze
-flutter test
 ```
 
 > Lưu ý: Đảm bảo backend `medical-appointment-api` đang chạy (mặc định `http://localhost:5041`, hoặc truyền `--dart-define=API_BASE_URL=http://<IP>:5041` khi chạy trên điện thoại thật).
