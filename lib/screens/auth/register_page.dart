@@ -182,9 +182,11 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 TextFormField(
                   controller: _nameController,
+                  maxLength: 60,
                   decoration: InputDecoration(
-                    labelText: 'Họ và tên bệnh nhân',
+                    labelText: 'Họ và tên bệnh nhân *',
                     hintText: 'Ví dụ: Nguyễn Văn A',
+                    counterText: '',
                     prefixIcon: const Icon(
                       Icons.person_outline_rounded,
                       color: AppColors.primary,
@@ -214,10 +216,12 @@ class _RegisterPageState extends State<RegisterPage> {
                 TextFormField(
                   key: const ValueKey('register-email-field'),
                   controller: _emailController,
+                  maxLength: 100,
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
-                    labelText: 'Địa chỉ Email',
+                    labelText: 'Địa chỉ Email *',
                     hintText: 'Ví dụ: benhnhan@gmail.com',
+                    counterText: '',
                     prefixIcon: const Icon(
                       Icons.email_outlined,
                       color: AppColors.primary,
@@ -246,10 +250,12 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 TextFormField(
                   controller: _phoneController,
+                  maxLength: 10,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
-                    labelText: 'Số điện thoại',
+                    labelText: 'Số điện thoại *',
                     hintText: 'Ví dụ: 0912345678',
+                    counterText: '',
                     prefixIcon: const Icon(
                       Icons.phone_iphone_rounded,
                       color: AppColors.primary,
@@ -278,9 +284,11 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 TextFormField(
                   controller: _passwordController,
+                  maxLength: 50,
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
-                    labelText: 'Mật khẩu',
+                    labelText: 'Mật khẩu *',
+                    counterText: '',
                     prefixIcon: const Icon(
                       Icons.lock_outline_rounded,
                       color: AppColors.primary,
@@ -319,9 +327,11 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 TextFormField(
                   controller: _confirmPasswordController,
+                  maxLength: 50,
                   obscureText: _obscureConfirmPassword,
                   decoration: InputDecoration(
-                    labelText: 'Xác nhận lại mật khẩu',
+                    labelText: 'Xác nhận lại mật khẩu *',
+                    counterText: '',
                     prefixIcon: const Icon(
                       Icons.lock_reset_rounded,
                       color: AppColors.primary,

@@ -43,7 +43,6 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
   late final TextEditingController _emailController;
   late final TextEditingController _phoneController;
   late final TextEditingController _experienceYearsController;
-  late final TextEditingController _consultationFeeController;
   late final TextEditingController _descriptionController;
 
   int? _selectedDepartmentId;
@@ -69,9 +68,6 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
     _experienceYearsController = TextEditingController(
       text: d != null ? d.experienceYears.toString() : '0',
     );
-    _consultationFeeController = TextEditingController(
-      text: d != null ? d.consultationFee.toInt().toString() : '',
-    );
     _descriptionController = TextEditingController(text: d?.description ?? '');
 
     _selectedDepartmentId = d?.departmentId;
@@ -86,7 +82,6 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
     _emailController.dispose();
     _phoneController.dispose();
     _experienceYearsController.dispose();
-    _consultationFeeController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -191,13 +186,37 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
     }
   }
 
+  String? get _selectedDepartmentFeeText {
+    final deptId = _selectedDepartmentId;
+    if (deptId == null) return null;
+    for (final dept in _departments) {
+      if (dept.id == deptId && dept.consultationFee != null) {
+        final s = dept.consultationFee!.round().toString();
+        final buffer = StringBuffer();
+        for (var i = 0; i < s.length; i++) {
+          if (i > 0 && (s.length - i) % 3 == 0) {
+            buffer.write('.');
+          }
+          buffer.write(s[i]);
+        }
+        return '${buffer.toString()} đ';
+      }
+    }
+    final existing = widget.doctor;
+    if (existing != null &&
+        existing.departmentId == deptId &&
+        existing.consultationFee > 0) {
+      return existing.feeFormatted;
+    }
+    return null;
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isSubmitting = true);
 
     try {
-      final fee = double.parse(_consultationFeeController.text.trim());
       final exp = int.parse(_experienceYearsController.text.trim());
 
       final input = DoctorFormInput(
@@ -217,7 +236,6 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
             ? null
             : _descriptionController.text.trim(),
         experienceYears: exp,
-        consultationFee: fee,
       );
 
       if (widget.isEdit) {
@@ -346,10 +364,12 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
                     child: TextFormField(
                       key: const ValueKey('doctor-email-field'),
                       controller: _emailController,
+                      maxLength: 100,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
                         labelText: 'Email',
                         hintText: 'bacsi@example.com',
+                        counterText: '',
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                         prefixIcon: const Icon(Icons.email_outlined),
                       ),
@@ -461,63 +481,67 @@ class _DoctorFormPageState extends State<DoctorFormPage> {
               ),
               const SizedBox(height: 16),
 
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      key: const ValueKey('doctor-experience-field'),
-                      controller: _experienceYearsController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: 'Năm kinh nghiệm *',
-                        hintText: '0 - 60',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        prefixIcon: const Icon(Icons.work_history_outlined),
-                      ),
-                      validator: (val) {
-                        if (val == null || val.trim().isEmpty) {
-                          return 'Nhập năm kinh nghiệm';
-                        }
-                        final num = int.tryParse(val.trim());
-                        if (num == null || num < 0 || num > 60) {
-                          return 'Từ 0 đến 60 năm';
-                        }
-                        return null;
-                      },
+              TextFormField(
+                key: const ValueKey('doctor-experience-field'),
+                controller: _experienceYearsController,
+                maxLength: 2,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: 'Năm kinh nghiệm *',
+                  hintText: '0 - 60',
+                  counterText: '',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                  prefixIcon: const Icon(Icons.work_history_outlined),
+                ),
+                validator: (val) {
+                  if (val == null || val.trim().isEmpty) {
+                    return 'Nhập năm kinh nghiệm';
+                  }
+                  final num = int.tryParse(val.trim());
+                  if (num == null || num < 0 || num > 60) {
+                    return 'Từ 0 đến 60 năm';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+              Container(
+                key: const ValueKey('doctor-department-fee-info'),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xffeaf5ff),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xffbfdbfe)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.payments_outlined,
+                      size: 20,
+                      color: Color(0xff1677e8),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      key: const ValueKey('doctor-fee-field'),
-                      controller: _consultationFeeController,
-                      keyboardType: TextInputType.number,
-                      decoration: InputDecoration(
-                        labelText: 'Phí khám (VNĐ) *',
-                        hintText: '150000',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        prefixIcon: const Icon(Icons.payments_outlined),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _selectedDepartmentFeeText != null
+                            ? 'Phí khám theo chuyên khoa: $_selectedDepartmentFeeText'
+                            : 'Phí khám tự động áp dụng theo chuyên khoa đã chọn.',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xff103f87),
+                        ),
                       ),
-                      validator: (val) {
-                        if (val == null || val.trim().isEmpty) {
-                          return 'Nhập phí khám';
-                        }
-                        final num = double.tryParse(val.trim());
-                        if (num == null || num <= 0) {
-                          return 'Phí khám phải > 0';
-                        }
-                        return null;
-                      },
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
 
               TextFormField(
                 key: const ValueKey('doctor-description-field'),
                 controller: _descriptionController,
+                maxLength: 2000,
                 maxLines: 4,
                 decoration: InputDecoration(
                   labelText: 'Mô tả quá trình công tác / tiểu sử',

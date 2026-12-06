@@ -142,7 +142,7 @@ class _PatientProfileFormPageState extends State<PatientProfileFormPage> {
                   children: [
                     _textField(
                       'fullName',
-                      'Họ và tên',
+                      'Họ và tên *',
                       requiredField: true,
                       maxLength: 60,
                       extraValidator: FormValidators.validateFullName,
@@ -152,7 +152,7 @@ class _PatientProfileFormPageState extends State<PatientProfileFormPage> {
                       icon: const Icon(Icons.calendar_today_outlined),
                       label: Text(
                         date == null
-                            ? 'Chọn ngày sinh'
+                            ? 'Chọn ngày sinh *'
                             : 'Ngày sinh ${formatBirthDate(date)}',
                       ),
                     ),
@@ -160,7 +160,7 @@ class _PatientProfileFormPageState extends State<PatientProfileFormPage> {
                     DropdownButtonFormField<String>(
                       initialValue: genders.contains(gender) ? gender : null,
                       decoration: const InputDecoration(
-                        labelText: 'Giới tính',
+                        labelText: 'Giới tính *',
                         border: OutlineInputBorder(),
                       ),
                       items: [
@@ -193,16 +193,12 @@ class _PatientProfileFormPageState extends State<PatientProfileFormPage> {
                       'Số điện thoại',
                       maxLength: 10,
                       keyboardType: TextInputType.phone,
-                      extraValidator: (value) {
-                        final text = value?.trim() ?? '';
-                        if (text.isEmpty) return null;
-                        return FormValidators.validatePhone(text);
-                      },
+                      extraValidator: FormValidators.validateOptionalPhone,
                     ),
                     _textField('address', 'Địa chỉ', maxLength: 250),
                     _textField(
                       'relationship',
-                      'Mối quan hệ',
+                      'Mối quan hệ *',
                       requiredField: true,
                       maxLength: 30,
                     ),

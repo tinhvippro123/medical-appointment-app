@@ -70,7 +70,6 @@ void main() {
         roomId: 5,
         description: 'Bác sĩ chuyên khoa',
         experienceYears: 5,
-        consultationFee: 150000,
       );
 
       final fields = input.toFields();
@@ -80,7 +79,7 @@ void main() {
       expect(fields['DepartmentId'], '2');
       expect(fields['RoomId'], '5');
       expect(fields['ExperienceYears'], '5');
-      expect(fields['ConsultationFee'], '150000');
+      expect(fields.containsKey('ConsultationFee'), isFalse);
     });
 
     test('DoctorRepository gọi GET, POST, PUT, DELETE đúng định dạng', () async {
@@ -141,7 +140,6 @@ void main() {
         fullName: 'BS Mới',
         departmentId: 1,
         experienceYears: 2,
-        consultationFee: 100000,
       );
       final created = await repo.createDoctor(
         input,
@@ -233,8 +231,8 @@ void main() {
       tester,
     ) async {
       final mockDepts = [
-        {'id': 1, 'name': 'Khoa Nội'},
-        {'id': 2, 'name': 'Khoa Ngoại'},
+        {'id': 1, 'name': 'Khoa Nội', 'consultationFee': 150000},
+        {'id': 2, 'name': 'Khoa Ngoại', 'consultationFee': 220000},
       ];
 
       final mockRooms = [
@@ -300,6 +298,11 @@ void main() {
       expect(find.text('BS Lê Văn C'), findsOneWidget);
 
       expect(find.textContaining('Phòng 101'), findsOneWidget);
+      expect(find.byKey(const ValueKey('doctor-fee-field')), findsNothing);
+      expect(
+        find.text('Phí khám theo chuyên khoa: 150.000 đ'),
+        findsOneWidget,
+      );
     });
   });
 }

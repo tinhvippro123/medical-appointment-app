@@ -46,7 +46,7 @@ void main() {
     expect(find.text('0912345678'), findsNothing);
     await tester.tap(find.text('Thêm hồ sơ mới'));
     await tester.pumpAndSettle();
-    expect(find.text('Họ và tên'), findsOneWidget);
+    expect(find.text('Họ và tên *'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
@@ -90,14 +90,14 @@ void main() {
     await tester.tap(find.byTooltip('Thêm hồ sơ mới'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Họ và tên'),
+      find.widgetWithText(TextFormField, 'Họ và tên *'),
       'Minh An',
     );
-    await tester.tap(find.text('Chọn ngày sinh'));
+    await tester.tap(find.text('Chọn ngày sinh *'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Giới tính'));
+    await tester.tap(find.text('Giới tính *'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nữ').last);
     await tester.pumpAndSettle();
@@ -105,7 +105,7 @@ void main() {
       find.widgetWithText(TextFormField, 'CCCD'),
       '012345678901',
     );
-    final relationship = find.widgetWithText(TextFormField, 'Mối quan hệ');
+    final relationship = find.widgetWithText(TextFormField, 'Mối quan hệ *');
     await tester.ensureVisible(relationship);
     await tester.enterText(relationship, 'Bản thân');
     final save = find.widgetWithText(FilledButton, 'Lưu hồ sơ');
@@ -121,7 +121,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('012345678901'), findsOneWidget);
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Họ và tên'),
+      find.widgetWithText(TextFormField, 'Họ và tên *'),
       'Minh Anh',
     );
     FocusManager.instance.primaryFocus?.unfocus();

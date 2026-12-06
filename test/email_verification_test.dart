@@ -201,7 +201,7 @@ void main() {
         expect(find.byType(RegisterPage), findsOneWidget);
 
         await tester.enterText(
-          find.widgetWithText(TextFormField, 'Họ và tên bệnh nhân'),
+          find.widgetWithText(TextFormField, 'Họ và tên bệnh nhân *'),
           'Nguyễn Minh Thư',
         );
         await tester.enterText(
@@ -209,15 +209,15 @@ void main() {
           'minhthu@gmail.com',
         );
         await tester.enterText(
-          find.widgetWithText(TextFormField, 'Số điện thoại'),
+          find.widgetWithText(TextFormField, 'Số điện thoại *'),
           '0988777666',
         );
         await tester.enterText(
-          find.widgetWithText(TextFormField, 'Mật khẩu'),
+          find.widgetWithText(TextFormField, 'Mật khẩu *'),
           'MatKhau123',
         );
         await tester.enterText(
-          find.widgetWithText(TextFormField, 'Xác nhận lại mật khẩu'),
+          find.widgetWithText(TextFormField, 'Xác nhận lại mật khẩu *'),
           'MatKhau123',
         );
 

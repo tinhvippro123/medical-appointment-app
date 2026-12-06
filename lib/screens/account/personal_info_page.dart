@@ -476,7 +476,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                               ),
                               const SizedBox(height: 16),
 
-                              _fieldLabel('Tên'),
+                              _fieldLabel('Tên *'),
                               TextFormField(
                                 key: const ValueKey(
                                   'personal-info-first-name-field',
@@ -587,8 +587,11 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                                   'personal-info-email-field',
                                 ),
                                 controller: _emailController,
+                                maxLength: 100,
                                 keyboardType: TextInputType.emailAddress,
-                                decoration: _fieldDecoration(hint: 'Email...'),
+                                decoration: _fieldDecoration(
+                                  hint: 'Email...',
+                                ).copyWith(counterText: ''),
                                 validator: FormValidators.validateOptionalEmail,
                               ),
                             ],

@@ -293,7 +293,6 @@ class DoctorFormInput {
   final int? roomId;
   final String? description;
   final int experienceYears;
-  final double consultationFee;
 
   const DoctorFormInput({
     required this.fullName,
@@ -304,7 +303,6 @@ class DoctorFormInput {
     this.roomId,
     this.description,
     required this.experienceYears,
-    required this.consultationFee,
   });
 
   Map<String, String> toFields() {
@@ -312,7 +310,6 @@ class DoctorFormInput {
       'FullName': fullName.trim(),
       'DepartmentId': departmentId.toString(),
       'ExperienceYears': experienceYears.toString(),
-      'ConsultationFee': consultationFee.toInt().toString(),
     };
 
     if (qualification != null && qualification!.trim().isNotEmpty) {
