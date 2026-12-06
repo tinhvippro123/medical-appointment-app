@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../helpers/session_helper.dart';
+import '../../models/user_role_models.dart';
 import '../admin/admin_dashboard_page.dart';
 import '../home/home_page.dart';
 import 'login_page.dart';
@@ -19,7 +20,14 @@ class _AuthGatePageState extends State<AuthGatePage> {
   }
 
   Future<void> _resolveSession() async {
-    final user = await SessionHepler.getCurrentUser();
+    SessionUser? user;
+    try {
+      user = await SessionHepler.getCurrentUser().timeout(
+        const Duration(seconds: 5),
+      );
+    } catch (_) {
+      debugPrint('Could not restore the local session at startup.');
+    }
     if (!mounted) {
       return;
     }

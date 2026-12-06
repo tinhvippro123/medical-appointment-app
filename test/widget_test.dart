@@ -7,6 +7,7 @@ import 'package:medical_appointment_app/screens/home/function_order_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:medical_appointment_app/main.dart';
 import 'package:medical_appointment_app/screens/account/account_page.dart';
+import 'package:medical_appointment_app/screens/auth/login_page.dart';
 import 'package:medical_appointment_app/screens/booking/order_history_page.dart';
 import 'package:medical_appointment_app/screens/doctors/search/doctor_search_page.dart';
 import 'package:medical_appointment_app/screens/home/home_page.dart';
@@ -20,6 +21,17 @@ void main() {
     matching: find.text('Đặt khám'),
   );
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  testWidgets('Mở đăng nhập khi dữ liệu phiên trên máy không đọc được', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({'jwt_token': 123});
+
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginPage), findsOneWidget);
+  });
+
   testWidgets('Menu dưới có Trang chủ ở giữa và chuyển đủ 5 mục', (
     tester,
   ) async {
