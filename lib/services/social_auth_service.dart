@@ -53,8 +53,7 @@ class NativeSocialAuthGateway implements SocialAuthGateway {
       }
 
       final auth = await account.authentication;
-      if ((auth.idToken == null || auth.idToken!.isEmpty) &&
-          (auth.accessToken == null || auth.accessToken!.isEmpty)) {
+      if (auth.idToken == null || auth.idToken!.isEmpty) {
         throw const ApiException(
           statusCode: 400,
           message: 'Không lấy được mã xác thực từ Google. Vui lòng thử lại.',
@@ -64,10 +63,6 @@ class NativeSocialAuthGateway implements SocialAuthGateway {
       return SocialLoginRequest(
         provider: 'Google',
         idToken: auth.idToken,
-        accessToken: auth.accessToken,
-        email: account.email,
-        fullName: account.displayName,
-        avatarUrl: account.photoUrl,
       );
     } on ApiException {
       rethrow;

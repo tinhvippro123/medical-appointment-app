@@ -22,7 +22,22 @@ android {
         versionName = flutter.versionName
     }
 
+    val socialLoginKey = rootProject.file("social-login-debug.keystore")
+    if (socialLoginKey.isFile) {
+        signingConfigs.create("socialLoginDebug") {
+            storeFile = socialLoginKey
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
+        getByName("debug") {
+            if (socialLoginKey.isFile) {
+                signingConfig = signingConfigs.getByName("socialLoginDebug")
+            }
+        }
         release {
             signingConfig = signingConfigs.getByName("debug")
         }
